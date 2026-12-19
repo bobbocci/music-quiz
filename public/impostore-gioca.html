@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1a1f">
+<meta name="robots" content="noindex">
+<title>L'impostore · Gioca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1a1f;--ink:#f3f7ee;--mute:#9fb6b4;--acc:#ff5a4e;--civ:#4fd1a5;--card:#16313a;--card2:#1f4350}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+h1,h2{font-family:"Archivo Black",Inter,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:18px;cursor:pointer}
+.app{min-height:100%;display:flex;flex-direction:column;padding:16px;max-width:560px;margin:0 auto}
+.bar{display:flex;justify-content:space-between;align-items:center;font-weight:800;padding:4px 2px 14px}
+.bar b{color:var(--acc)}
+.screen{display:none;flex:1;flex-direction:column;gap:14px}.screen.on{display:flex}
+.center{justify-content:center;text-align:center}
+.big{font-size:clamp(30px,9vw,44px)}
+.mute{color:var(--mute)}
+input{width:100%;font-size:20px;padding:16px;border-radius:14px;border:2px solid #ffffff2a;background:#ffffff10;user-select:text;-webkit-user-select:text}
+input:focus{outline:3px solid var(--acc);border-color:transparent}
+.primary{background:var(--acc);color:#fff;font-weight:800;padding:18px;font-size:22px;width:100%}
+.primary:disabled{opacity:.4}
+.second{background:var(--card2);font-weight:700;padding:16px;width:100%}
+label{font-weight:800;display:block;margin:18px 0 8px;text-align:left}
+.card{flex:1;min-height:240px;border-radius:28px;background:var(--card);display:grid;place-items:center;text-align:center;padding:20px;touch-action:none}
+.card .hid{color:var(--mute);font-weight:700;font-size:20px}
+.card .hid span{display:block;font-size:56px;margin-bottom:8px}
+.card .w{display:none;font-family:"Archivo Black";font-size:clamp(36px,12vw,60px);line-height:1.05;color:var(--civ)}
+.card .w small{display:block;font-family:Inter;font-size:16px;color:var(--mute);font-weight:600;margin-bottom:10px}
+.card.show{background:var(--card2)}.card.show .hid{display:none}.card.show .w{display:block}
+.card.mini{flex:none;min-height:110px}
+.card.mini .w{font-size:clamp(28px,9vw,40px)}
+.status{background:#ffffff0f;border-radius:18px;padding:16px;text-align:center}
+.status h2{font-size:clamp(26px,8vw,36px)}
+.status h2 em{font-style:normal;color:var(--acc)}
+.cands{display:grid;gap:10px}
+.cands button{background:var(--card);padding:18px;font-size:21px;font-weight:800;text-align:left}
+.cands button:active{background:var(--acc)}
+.overlay{position:fixed;inset:0;background:#0d1a1fe6;display:none;place-items:center;text-align:center;padding:30px;z-index:9}
+.overlay.on{display:grid}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--acc);display:inline-block;animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar"><span>L'<b>impostore</b></span><span id="me" class="mute"></span></div>
+
+  <section id="s-join" class="screen on center">
+    <h1 class="big">Entra in partita</h1>
+    <form id="joinForm" style="text-align:left">
+      <label for="code">Codice della stanza</label>
+      <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="Es. KQMT" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800">
+      <label for="name">Il tuo nome</label>
+      <input id="name" maxlength="16" autocomplete="nickname" placeholder="Come ti vedono sulla TV">
+      <div style="height:20px"></div>
+      <button class="primary" id="joinBtn">Entra</button>
+      <p class="mute" id="joinMsg" style="text-align:center"></p>
+    </form>
+  </section>
+
+  <section id="s-main" class="screen">
+    <div class="status" id="status"></div>
+    <div class="card" id="card">
+      <div class="hid"><span>🤫</span>Tieni premuto per vedere<br>la tua parola</div>
+      <div class="w" id="word"></div>
+    </div>
+    <div id="actions" style="display:grid;gap:10px"></div>
+  </section>
+</div>
+<div class="overlay" id="overlay"><div><span class="dot"></span><h2 style="margin:14px 0 8px">Riconnessione…</h2><p class="mute">Tieni lo schermo acceso. Non perdi il tuo ruolo.</p></div></div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let myId=store.get('pn-id','');if(!myId){myId=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('pn-id',myId)}
+const params=new URLSearchParams(location.search);
+$('code').value=(params.get('r')||'').toUpperCase().slice(0,4);
+$('name').value=store.get('pn-name','');
+let peer=null,conn=null,code='',name='',joined=false,retryT=null,V=null;
+const show=id=>{for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id)};
+const overlay=on=>$('overlay').classList.toggle('on',on);
+
+$('joinForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  code=$('code').value.trim().toUpperCase();name=$('name').value.trim();
+  if(!/^[A-Z]{4}$/.test(code)){$('joinMsg').textContent='Il codice è di 4 lettere, lo vedi sulla TV.';return}
+  if(!name){$('joinMsg').textContent='Scrivi il tuo nome.';return}
+  store.set('pn-name',name);$('joinMsg').textContent='Mi collego…';$('joinBtn').disabled=true;
+  keepAwake();connect();
+});
+function connect(){
+  clearTimeout(retryT);
+  if(!peer||peer.destroyed){
+    peer=new Peer({debug:0});
+    peer.on('open',openConn);
+    peer.on('error',e=>{if(e.type==='peer-unavailable'&&!joined){$('joinMsg').textContent='Stanza non trovata: controlla il codice sulla TV.';$('joinBtn').disabled=false;return}if(joined)overlay(true);retry()});
+    peer.on('disconnected',()=>setTimeout(()=>{if(peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch{}},1000));
+  }else if(peer.open)openConn();
+  else{try{peer.reconnect()}catch{}retry()}
+}
+function retry(){clearTimeout(retryT);retryT=setTimeout(()=>{if(!conn||!conn.open)connect()},2500)}
+function openConn(){
+  try{conn&&conn.close()}catch{}
+  const c=peer.connect('impostore-'+code.toLowerCase(),{reliable:true});conn=c;
+  const to=setTimeout(()=>{if(!c.open){try{c.close()}catch{}retry()}},8000);
+  c.on('open',()=>{clearTimeout(to);c.send({type:'join',id:myId,name})});
+  c.on('data',onMsg);
+  c.on('close',()=>{if(conn===c&&joined){overlay(true);retry()}});
+  c.on('error',()=>{if(conn===c)retry()});
+}
+function send(m){m.id=myId;try{if(conn&&conn.open){conn.send(m);return true}}catch{}overlay(true);retry();return false}
+
+function onMsg(d){
+  if(!d||typeof d!=='object')return;
+  overlay(false);
+  if(d.type==='welcome'){joined=true;$('me').textContent=d.name;$('joinBtn').disabled=false;show('s-main');return}
+  if(d.type==='view'){V=d;render()}
+}
+
+// la parola si vede solo tenendo premuto
+const card=$('card');
+const reveal=on=>{card.classList.toggle('show',on);if(on&&navigator.vibrate)navigator.vibrate(15)};
+card.addEventListener('pointerdown',e=>{e.preventDefault();reveal(true)});
+for(const ev of['pointerup','pointercancel','pointerleave'])card.addEventListener(ev,()=>reveal(false));
+card.addEventListener('contextmenu',e=>e.preventDefault());
+
+function render(){
+  const v=V;show('s-main');
+  const st=$('status'),act=$('actions');let s='',a='';
+  const hasCard=!v.waiting&&v.phase!=='over'&&v.phase!=='guess';
+  card.style.display=hasCard?'':'none';
+  card.classList.toggle('mini',hasCard&&v.phase!=='reveal');
+  $('word').innerHTML=v.knowsImp?`<small>Sei</small><span style="color:var(--acc)">l'impostore</span><small style="margin-top:10px">Bluffa: non hai la parola</small>`:`<small>La tua parola</small>${esc(v.word||'')}`;
+  if(v.waiting){s=`<h2>Ci sei!</h2><p class="mute">${esc(v.text)}</p>`}
+  else if(v.alive===false&&v.phase!=='over'&&v.phase!=='guess'){s=`<h2>Sei <em>fuori</em></h2><p class="mute">Guarda la TV e non suggerire!</p>`}
+  else switch(v.phase){
+    case 'reveal':
+      s=`<h2>Manche ${v.round}</h2><p class="mute">Guarda la parola senza farti vedere, poi tocca "Ho visto".</p>`;
+      a=v.seen?`<button class="second" disabled>In attesa degli altri…</button>`:`<button class="primary" data-a="seen">Ho visto</button>`;break;
+    case 'clues':
+      s=v.myTurn?`<h2>Tocca a <em>te</em>!</h2><p class="mute">Di' ad alta voce una sola parola come indizio.</p>`:`<h2>Parla <em>${esc(v.speaker)}</em></h2><p class="mute">Ascolta bene il suo indizio.</p>`;
+      if(v.myTurn)a=`<button class="primary" data-a="done">Ho detto il mio indizio</button>`;break;
+    case 'discuss':
+      s=`<h2>Discussione</h2><p class="mute">Chi è l'impostore? Parlatene, poi si vota.</p>`;break;
+    case 'vote':
+      s=v.voted?`<h2>Voto inviato</h2><p class="mute">Aspetta gli altri.</p>`:`<h2>Chi <em>elimini</em>?</h2>`;
+      if(!v.voted)a=`<div class="cands">${v.candidates.map(c=>`<button data-v="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>`;break;
+    case 'result':
+      s=v.tie?`<h2>Pareggio</h2><p class="mute">Nessuno eliminato. Guarda la TV.</p>`:`<h2><em>${esc(v.out)}</em> è fuori</h2><p class="mute">Guarda la TV.</p>`;break;
+    case 'guess':
+      if(v.guesser&&!v.guessSent){s=`<h2>Ti hanno <em>scoperto</em>!</h2><p class="mute">Ultima possibilità: indovina la parola dei civili.</p>`;a=`<input id="guess" maxlength="40" placeholder="La parola è…" autocomplete="off"><button class="primary" data-a="guess">Invia</button>`}
+      else s=`<h2>L'impostore prova a indovinare…</h2><p class="mute">Guarda la TV.</p>`;break;
+    case 'over':{
+      const won=(v.winner==='civ')===(v.role==='civ');
+      s=`<div style="font-size:64px">${won?'🎉':'😬'}</div><h2>${won?'Hai vinto!':'Hai perso'}</h2>
+        <p>Eri <b style="color:${v.role==='imp'?'var(--acc)':'var(--civ)'}">${v.role==='imp'?"l'impostore":'un civile'}</b>${v.gained?` · +${v.gained}`:''}</p>
+        <p class="mute">Civili: <b>${esc(v.civWord)}</b> · Impostore: <b>${v.impWord?esc(v.impWord):'nessuna parola'}</b></p>
+        <p>Punti totali: <b>${v.score}</b></p>`;break;}
+  }
+  st.innerHTML=s;act.innerHTML=a;
+  const g=$('guess');if(g)setTimeout(()=>g.focus(),100);
+}
+$('actions').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(navigator.vibrate)navigator.vibrate(25);
+  if(b.dataset.v){if(send({type:'vote',target:b.dataset.v}))b.parentElement.innerHTML='<button class="second" disabled>Voto inviato</button>';return}
+  const a=b.dataset.a;
+  if(a==='seen'||a==='done'){if(send({type:a}))b.disabled=true}
+  if(a==='guess'){const t=$('guess').value.trim();if(t&&send({type:'guess',text:t}))b.disabled=true}
+});
+
+let wake=null;
+async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')wake=await navigator.wakeLock.request('screen')}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!joined)return;keepAwake();if(!conn||!conn.open){overlay(true);connect()}});
+addEventListener('online',()=>{if(joined&&(!conn||!conn.open))connect()});
+}
+</script>
+</body>
+</html>

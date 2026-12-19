@@ -10,6 +10,7 @@ I file del sito sono nella cartella `public/`.
 - `play.html` — controller per i telefoni (si apre dal QR code)
 - `solo.html` — versione a turni su un solo schermo, senza telefoni
 - `wifi.html` e `wifi-qr.png` — QR code per collegarsi al Wi-Fi di casa (anche dal pulsante "QR Wi-Fi" nella schermata iniziale)
+- `impostore.html` (TV), `impostore-gioca.html` (telefoni), `impostore-parole.js` (coppie di parole) — il gioco dell'impostore. Si apre anche dal pulsante "L'impostore" nella schermata iniziale del quiz
 - `songs.js` — elenco dei brani per tema (`Titolo|Artista|Anno originale`, uno per riga; l'anno serve alla modalità "Che anno è?"). Per aggiungere un tema, copia un blocco e cambia chiave, nome e brani
 - `vendor/` — PeerJS 1.5.4 (collegamento telefoni ↔ TV) e qrcode-generator 1.4.4
 

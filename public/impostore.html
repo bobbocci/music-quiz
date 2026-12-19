@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'impostore · TV</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1a1f;--ink:#f3f7ee;--mute:#9fb6b4;--acc:#ff5a4e;--civ:#4fd1a5;--card:#16313a;--card2:#1f4350}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1100px 700px at 85% -10%,#1f5b5f 0,transparent 60%),radial-gradient(900px 600px at -10% 110%,#5b1f2a 0,transparent 55%),var(--bg);color:var(--ink);font:18px/1.45 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2{font-family:"Archivo Black",Inter,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:18px}
+button:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1360px;margin:0 auto;padding:clamp(16px,3vw,40px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-family:"Archivo Black";font-size:clamp(22px,2.4vw,30px)}.logo b{color:var(--acc)}
+.ghost{background:transparent;border:2px solid #ffffff33;padding:10px 18px;font-weight:600}
+.ghost:hover{border-color:var(--acc)}
+a.ghost{color:inherit;text-decoration:none;border-radius:18px;display:inline-block}
+.primary{background:var(--acc);color:#fff;font-weight:800;padding:18px 36px;font-size:clamp(20px,2vw,26px)}
+.primary:disabled{opacity:.4;cursor:default}
+.mute{color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--card);padding:10px 18px;font-weight:600;border:3px solid transparent}
+.chip.sel{border-color:var(--acc);background:var(--card2)}
+.screen{display:none}.screen.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.lobby{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,48px);margin-top:20px}
+@media(max-width:900px){.lobby{grid-template-columns:1fr}}
+#setup h1{font-size:clamp(40px,5vw,72px);margin:6px 0 10px}
+#setup h1 span{color:var(--acc)}
+.rules{display:grid;gap:10px;margin:18px 0 0;padding:0;list-style:none;counter-reset:r}
+.rules li{background:var(--card);border-radius:16px;padding:14px 16px 14px 60px;position:relative;counter-increment:r}
+.rules li::before{content:counter(r);position:absolute;left:16px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-weight:800}
+.lbl{font-weight:800;margin:22px 0 10px;font-size:18px}
+.join{background:#f3f7ee;color:#0d1a1f;border-radius:28px;padding:clamp(18px,2vw,28px);text-align:center}
+.join h2{font-size:clamp(22px,2vw,30px)}
+.qr{width:min(100%,300px);aspect-ratio:1;margin:14px auto;background:#fff;border-radius:16px;padding:10px}
+.qr svg{width:100%;height:100%;display:block}
+.code{font-family:"Archivo Black";font-size:clamp(44px,5vw,72px);letter-spacing:.12em;line-height:1}
+.url{font-size:14px;word-break:break-all;color:#4a6265;margin-top:6px}
+.net{font-size:14px;margin-top:8px;color:#4a6265}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.join .pills{justify-content:center;margin-top:16px}
+.pill{background:#ffffff14;padding:8px 14px;border-radius:12px;font-weight:600;display:flex;gap:8px;align-items:center}
+.join .pill{background:#0d1a1f14}
+.pill.off{opacity:.45}.pill.ok{background:var(--civ);color:#062019}.pill.out{text-decoration:line-through;opacity:.45}
+.pill .s{opacity:.7;font-weight:800}
+.go{margin-top:28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+</style>
+<section id="setup" class="screen on">
+  <div class="top"><div class="logo">L'<b>impostore</b></div><div class="row"><a class="ghost" href="./">← Quiz musicale</a><button class="ghost" id="wifiBtn">QR Wi-Fi</button><button class="ghost" id="fsBtn">Schermo intero</button></div></div>
+  <div class="lobby">
+    <div>
+      <h1>Chi di voi <span>mente?</span></h1>
+      <ol class="rules">
+        <li>Ognuno guarda di nascosto la sua parola sul telefono. Uno di voi ne ha una diversa.</li>
+        <li>A turno, ognuno dice ad alta voce <b>una sola parola</b> come indizio. Né troppo precisa, né troppo vaga.</li>
+        <li>Si discute, poi si vota dal telefono chi eliminare. Si continua finché l'impostore è scoperto o resta in pochi.</li>
+      </ol>
+      <div class="lbl">Variante</div>
+      <div class="row" id="variants"></div>
+      <p class="mute" id="variantHint" style="margin:10px 0 0;max-width:62ch"></p>
+      <div class="lbl">Impostori</div>
+      <div class="row" id="imps"></div>
+      <div class="lbl">Tempo di discussione</div>
+      <div class="row" id="discs"></div>
+      <div class="go"><button class="primary" id="start" disabled>Inizia la manche</button><span class="mute" id="startMsg"></span></div>
+    </div>
+    <aside class="join">
+      <h2>Inquadra e gioca</h2>
+      <div class="qr" id="qr"></div>
+      <div class="code" id="code">····</div>
+      <div class="url" id="url"></div>
+      <div class="net" id="net">Apro la stanza…</div>
+      <div class="pills" id="lobbyPlayers"></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+#game .hud{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.round{font-size:clamp(20px,2vw,28px);font-weight:800}.round span{color:var(--acc)}
+.stage{background:var(--card);border-radius:32px;padding:clamp(24px,4vw,56px);text-align:center;min-height:56vh;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.stage h2{font-size:clamp(40px,5.5vw,84px)}
+.stage h2 em{font-style:normal;color:var(--acc)}
+.stage .sub{font-size:clamp(20px,2vw,28px);color:var(--mute)}
+.order{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.order span{padding:12px 20px;border-radius:16px;background:#ffffff12;font-size:clamp(20px,1.8vw,26px);font-weight:700}
+.order span.now{background:var(--acc);color:#fff;transform:scale(1.12)}
+.order span.done{opacity:.4}
+.timer{font-family:"Archivo Black";font-size:clamp(90px,14vw,200px);line-height:1;color:var(--acc)}
+.tally{display:grid;gap:8px;max-width:720px;margin:0 auto;width:100%}
+.tally div{display:grid;grid-template-columns:minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:clamp(20px,2vw,28px);font-weight:700;text-align:left}
+.tally i{display:block;height:14px;border-radius:99px;background:var(--acc);margin-top:6px}
+.words{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.words div{background:#ffffff10;border-radius:22px;padding:18px 28px}
+.words b{display:block;font-family:"Archivo Black";font-size:clamp(32px,4vw,56px)}
+.words .civ b{color:var(--civ)}.words .imp b{color:var(--acc)}
+.ctl{display:flex;justify-content:flex-end;gap:12px;margin-top:18px;flex-wrap:wrap}
+.score{display:grid;gap:8px;max-width:640px;margin:10px auto 0;width:100%}
+.score div{display:flex;justify-content:space-between;background:#ffffff10;padding:10px 18px;border-radius:14px;font-size:22px;font-weight:700}
+.score div:first-child{background:var(--acc);color:#fff}
+</style>
+<section id="game" class="screen">
+  <div class="hud">
+    <div class="round" id="roundLbl"></div>
+    <div class="pills" id="gamePlayers"></div>
+    <button class="ghost" id="quit">Esci</button>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="ctl" id="ctl"></div>
+</section>
+</div>
+
+<style>
+.wifi{position:fixed;inset:0;background:#0d1a1ff2;display:none;place-items:center;z-index:20;text-align:center}
+.wifi.on{display:grid}
+.wifi img{width:min(70vh,80vw);background:#fff;padding:16px;border-radius:24px}
+.wifi h2{font-size:clamp(28px,3vw,44px);margin-bottom:18px}
+</style>
+<div class="wifi" id="wifi" role="dialog" aria-label="QR code del Wi-Fi"><div><h2>Collegati al Wi-Fi</h2><img src="wifi-qr.png" alt="QR code per collegarsi al Wi-Fi"><p class="mute">Tocca o premi Esc per chiudere</p></div></div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="impostore-parole.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const PAIRS=window.PAIRS.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(p=>p.length===2&&p[0]&&p[1]);
+const VARIANTS={similar:'Parola simile',blank:'Senza parola'};
+const HINT={similar:"L'impostore riceve una parola simile e non sa di essere l'impostore: lo scopre, forse, ascoltando gli altri.",
+            blank:"L'impostore sa di esserlo e non ha nessuna parola: deve bluffare. Se viene scoperto, può ancora vincere indovinando la parola."};
+const VOTE_SECS=30;
+const cfg=Object.assign({variant:'similar',imps:1,disc:90},store.get('imp-tv',{}));
+let usedPairs=store.get('imp-used',[]);
+
+// ---------- Impostazioni ----------
+function renderSetup(){
+  $('variants').innerHTML=Object.entries(VARIANTS).map(([k,v])=>`<button class="chip${cfg.variant===k?' sel':''}" data-v="${k}">${v}</button>`).join('');
+  $('variantHint').textContent=HINT[cfg.variant];
+  $('imps').innerHTML=[1,2].map(n=>`<button class="chip${cfg.imps===n?' sel':''}" data-i="${n}">${n}${n===2?' (da 7 giocatori)':''}</button>`).join('');
+  $('discs').innerHTML=[60,90,120,180].map(s=>`<button class="chip${cfg.disc===s?' sel':''}" data-d="${s}">${s/60%1?s+' s':s/60+' min'}</button>`).join('');
+  store.set('imp-tv',cfg);
+}
+$('setup').addEventListener('click',e=>{
+  const b=e.target.closest('[data-v],[data-i],[data-d]');if(!b)return;
+  if(b.dataset.v)cfg.variant=b.dataset.v;if(b.dataset.i)cfg.imps=+b.dataset.i;if(b.dataset.d)cfg.disc=+b.dataset.d;
+  renderSetup();renderPlayers();
+});
+renderSetup();
+$('wifiBtn').onclick=()=>$('wifi').classList.add('on');
+$('wifi').onclick=()=>$('wifi').classList.remove('on');
+$('fsBtn').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};
+
+// ---------- Stanza ----------
+let peer=null,code='';
+const players=new Map(); // id -> {id,name,conn,online,score,inRound,alive,role,word,seen,vote}
+let phase='lobby',R=null,roundNo=0,timer=null;
+function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+function openRoom(){
+  const L='ABCDEFGHJKMNPQRSTUVWXYZ';
+  code=Array.from({length:4},()=>L[Math.random()*L.length|0]).join('');
+  peer=new Peer('impostore-'+code.toLowerCase(),{debug:0});
+  peer.on('open',()=>{
+    const url=new URL('impostore-gioca.html?r='+code,location.href).href;
+    $('code').textContent=code;$('url').textContent=url;$('qr').innerHTML=qrSvg(url);
+    $('net').textContent='Stanza aperta. Meglio se siete tutti sullo stesso Wi-Fi.';
+  });
+  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();return openRoom()}if(e.type!=='peer-unavailable')$('net').textContent='Problema di rete ('+e.type+'): riprovo…'});
+  peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch{}},1500));
+  peer.on('connection',conn=>{
+    conn.on('data',d=>onMsg(conn,d));
+    conn.on('close',()=>{for(const p of players.values())if(p.conn===conn)p.online=false;renderPlayers()});
+    conn.on('error',()=>{});
+  });
+}
+const send=(p,m)=>{try{if(p.conn&&p.conn.open)p.conn.send(m)}catch{}};
+const inRound=()=>[...players.values()].filter(p=>p.inRound);
+const alive=()=>inRound().filter(p=>p.alive);
+const onlineCount=()=>[...players.values()].filter(p=>p.online).length;
+
+function onMsg(conn,d){
+  if(!d||typeof d!=='object')return;
+  const p=players.get(d.id);
+  if(d.type==='join'&&typeof d.id==='string'){
+    const name=String(d.name||'').replace(/\s+/g,' ').trim().slice(0,16)||'Giocatore';
+    let q=p;if(!q){q={id:d.id,name,score:0,inRound:false};players.set(d.id,q)}
+    q.name=name;q.conn=conn;q.online=true;
+    send(q,{type:'welcome',name:q.name});
+    sync(q);renderPlayers();render();return;
+  }
+  if(!p||!R)return;
+  if(d.type==='seen'&&phase==='reveal'&&p.inRound){p.seen=true;renderPlayers();render();if(inRound().every(x=>x.seen||!x.online))setTimeout(()=>{if(phase==='reveal')startClues()},800)}
+  else if(d.type==='done'&&phase==='clues'&&R.order[R.turn]===p.id)nextSpeaker();
+  else if(d.type==='vote'&&phase==='vote'&&p.alive&&p.vote==null){
+    const t=players.get(d.target);if(!t||!t.alive||t.id===p.id)return;
+    p.vote=t.id;sync(p);renderPlayers();render();
+    if(alive().every(x=>x.vote!=null||!x.online))setTimeout(()=>{if(phase==='vote')closeVote()},600);
+  }
+  else if(d.type==='guess'&&phase==='guess'&&p.id===R.guesser&&R.guess==null){
+    R.guess=String(d.text||'').slice(0,40);R.guessOk=norm(R.guess)===norm(R.civWord);render();syncAll();
+  }
+}
+
+// cosa vede ciascun telefono
+function view(p){
+  const v={type:'view',phase,round:roundNo,name:p.name};
+  if(!R||!p.inRound){v.waiting=true;v.text=phase==='lobby'?'Aspetta che inizi la manche':'Partecipi dalla prossima manche';return v}
+  v.word=p.word;v.knowsImp=cfg.variant==='blank'&&p.role==='imp';v.alive=p.alive;v.seen=p.seen;
+  if(phase==='clues'){const cur=players.get(R.order[R.turn]);v.speaker=cur?.name;v.myTurn=cur?.id===p.id}
+  if(phase==='vote'){v.voted=p.vote!=null;v.candidates=alive().filter(x=>x.id!==p.id).map(x=>({id:x.id,name:x.name}))}
+  if(phase==='result'||phase==='guess'||phase==='over'){v.out=R.outName;v.outRole=R.outRole;v.tie=R.tie}
+  if(phase==='guess'){v.guesser=R.guesser===p.id;v.guessSent=R.guess!=null}
+  if(phase==='over'){v.winner=R.winner;v.role=p.role;v.civWord=R.civWord;v.impWord=R.impWord;v.gained=R.gained?.[p.id]||0;v.score=p.score}
+  return v;
+}
+const sync=p=>send(p,view(p));
+const syncAll=()=>{for(const p of players.values())sync(p)};
+
+function renderPlayers(){
+  const list=[...players.values()].sort((a,b)=>b.score-a.score);
+  const tag=p=>{
+    let c=p.online?'':' off';
+    if(R&&p.inRound&&!p.alive)c+=' out';
+    if(phase==='reveal'&&p.seen)c+=' ok';
+    if(phase==='vote'&&p.vote!=null)c+=' ok';
+    return c;
+  };
+  const html=list.map(p=>`<span class="pill${tag(p)}">${esc(p.name)}${roundNo&&phase!=='clues'&&phase!=='discuss'&&phase!=='vote'?` <span class="s">${p.score}</span>`:''}</span>`).join('');
+  $('lobbyPlayers').innerHTML=html||'<span style="color:#4a6265">Nessun giocatore ancora</span>';
+  $('gamePlayers').innerHTML=html;
+  const n=onlineCount();
+  $('start').disabled=n<3;
+  $('startMsg').textContent=n<3?`Servono almeno 3 giocatori (meglio 5–8). Ora: ${n}`:`${n} giocatori pronti${n<5?' · si gioca meglio in 5 o più':''}`;
+}
+openRoom();renderPlayers();
+
+// ---------- Manche ----------
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id)}
+$('start').onclick=startRound;
+$('quit').onclick=()=>{clearInterval(timer);phase='lobby';R=null;for(const p of players.values())p.inRound=false;show('setup');renderPlayers();syncAll()};
+function pickPair(){
+  let pool=PAIRS.map((_,i)=>i).filter(i=>!usedPairs.includes(i));
+  if(!pool.length){usedPairs=[];pool=PAIRS.map((_,i)=>i)}
+  const i=pool[Math.random()*pool.length|0];usedPairs.push(i);store.set('imp-used',usedPairs);
+  return shuffle(PAIRS[i]);
+}
+function startRound(){
+  const ps=[...players.values()].filter(p=>p.online);
+  if(ps.length<3)return;
+  clearInterval(timer);roundNo++;
+  const [civWord,simWord]=pickPair();
+  const nImp=cfg.imps===2&&ps.length>=7?2:1;
+  const imps=shuffle(ps).slice(0,nImp).map(p=>p.id);
+  R={civWord,impWord:cfg.variant==='blank'?null:simWord,imps,order:[],turn:0,lap:1};
+  for(const p of players.values()){
+    p.inRound=ps.includes(p);p.alive=p.inRound;p.seen=false;p.vote=null;
+    p.role=imps.includes(p.id)?'imp':'civ';
+    p.word=p.inRound?(p.role==='imp'?R.impWord:civWord):null;
+  }
+  phase='reveal';show('game');render();renderPlayers();syncAll();
+}
+function startClues(){
+  phase='clues';
+  // ordine casuale; l'impostore non parla mai per primo
+  let o=shuffle(alive().map(p=>p.id));
+  if(R.imps.includes(o[0])&&o.length>1){const j=o.findIndex(id=>!R.imps.includes(id));[o[0],o[j]]=[o[j],o[0]]}
+  R.order=o;R.turn=0;render();renderPlayers();syncAll();
+}
+function nextSpeaker(){
+  if(phase!=='clues')return;
+  R.turn++;
+  if(R.turn>=R.order.length)return startDiscussion();
+  render();syncAll();
+}
+function countdown(secs,onEnd){
+  clearInterval(timer);R.left=secs;R.tEnd=performance.now()+secs*1000;
+  timer=setInterval(()=>{R.left=Math.max(0,Math.ceil((R.tEnd-performance.now())/1000));const t=$('timer');if(t)t.textContent=fmt(R.left);if(R.left<=0){clearInterval(timer);onEnd()}},250);
+}
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function startDiscussion(){phase='discuss';render();syncAll();renderPlayers();countdown(cfg.disc,startVote)}
+function startVote(){
+  clearInterval(timer);phase='vote';for(const p of alive())p.vote=null;
+  render();syncAll();renderPlayers();countdown(VOTE_SECS,closeVote);
+}
+function closeVote(){
+  if(phase!=='vote')return;clearInterval(timer);
+  const tally={};for(const p of alive())if(p.vote)tally[p.vote]=(tally[p.vote]||0)+1;
+  const max=Math.max(0,...Object.values(tally));
+  const top=Object.keys(tally).filter(k=>tally[k]===max);
+  R.tally=tally;R.tie=max===0||top.length>1;
+  if(R.tie){R.outName=null;R.outRole=null;phase='result';render();syncAll();renderPlayers();return}
+  const out=players.get(top[0]);out.alive=false;R.outName=out.name;R.outRole=out.role;
+  if(out.role==='imp'&&cfg.variant==='blank'){R.guesser=out.id;R.guess=null;phase='guess'}
+  else phase='result';
+  render();syncAll();renderPlayers();
+}
+function afterResult(){
+  // chi ha vinto?
+  const al=alive(),impsAlive=al.filter(p=>p.role==='imp').length,civAlive=al.length-impsAlive;
+  if(impsAlive===0)return endRound('civ');
+  if(impsAlive>=civAlive||al.length<=2)return endRound('imp');
+  // altro giro di indizi
+  R.lap++;startClues();
+}
+function endRound(winner){
+  clearInterval(timer);R.winner=winner;R.gained={};
+  for(const p of inRound()){
+    let g=0;
+    if(winner==='civ'&&p.role==='civ')g=1;
+    if(winner==='imp'&&p.role==='imp')g=3;
+    p.score+=g;R.gained[p.id]=g;
+  }
+  phase='over';render();syncAll();renderPlayers();
+}
+
+// ---------- Schermo ----------
+function render(){
+  if(!R)return;
+  $('roundLbl').innerHTML=`Manche <span>${roundNo}</span>${R.lap>1&&phase!=='over'?` · giro ${R.lap}`:''}`;
+  const st=$('stage'),ctl=$('ctl');let c='';
+  const ip=inRound();
+  if(phase==='reveal'){
+    const seen=ip.filter(p=>p.seen).length;
+    st.innerHTML=`<h2>Guardate la vostra <em>parola</em></h2><div class="sub">Tenete premuto sul telefono, senza farvi vedere. Poi toccate "Ho visto".</div><div class="sub"><b>${seen}</b> su ${ip.length} pronti</div>`;
+    c=`<button class="primary" id="b1">Iniziamo gli indizi →</button>`;
+  }else if(phase==='clues'){
+    const cur=players.get(R.order[R.turn]);
+    st.innerHTML=`<div class="sub">Un indizio a testa, ad alta voce</div><h2>Tocca a <em>${esc(cur?.name)}</em></h2>
+      <div class="order">${R.order.map((id,i)=>`<span class="${i===R.turn?'now':i<R.turn?'done':''}">${esc(players.get(id)?.name)}</span>`).join('')}</div>`;
+    c=`<button class="ghost" id="b2">Salta alla discussione</button><button class="primary" id="b1">Prossimo →</button>`;
+  }else if(phase==='discuss'){
+    st.innerHTML=`<h2>Chi è l'<em>impostore</em>?</h2><div class="sub">Discutete: accusate, difendetevi, ricordate gli indizi.</div><div class="timer" id="timer">${fmt(R.left??cfg.disc)}</div>`;
+    c=`<button class="primary" id="b1">Votiamo adesso →</button>`;
+  }else if(phase==='vote'){
+    const al=alive(),v=al.filter(p=>p.vote!=null).length;
+    st.innerHTML=`<h2>Votate dal <em>telefono</em></h2><div class="sub">Hanno votato <b>${v}</b> su ${al.length}</div><div class="timer" id="timer">${fmt(R.left??VOTE_SECS)}</div>`;
+    c=`<button class="primary" id="b1">Chiudi il voto</button>`;
+  }else if(phase==='result'||phase==='guess'){
+    const tally=Object.entries(R.tally||{}).sort((a,b)=>b[1]-a[1]);
+    const max=tally[0]?.[1]||1;
+    const bars=`<div class="tally">${tally.map(([id,n])=>`<div><span>${esc(players.get(id)?.name)}<i style="width:${n/max*100}%"></i></span><b>${n}</b></div>`).join('')||'<div class="mute">Nessun voto</div>'}</div>`;
+    if(R.tie){
+      st.innerHTML=`<h2><em>Pareggio</em></h2><div class="sub">Nessuno viene eliminato: si fa un altro giro di indizi.</div>${bars}`;
+    }else if(phase==='guess'){
+      st.innerHTML=`<h2><em>${esc(R.outName)}</em> era l'impostore!</h2>${bars}
+        <div class="sub">${R.guess==null?'Ultima possibilità: sta provando a indovinare la parola dal telefono…':`Ha scritto: <b>${esc(R.guess)}</b> · la parola era <b>${esc(R.civWord)}</b>${R.guessOk?' · <b style="color:var(--civ)">coincide!</b>':' · decidete voi se vale'}`}</div>`;
+    }else{
+      st.innerHTML=`<h2><em>${esc(R.outName)}</em> è eliminato…</h2>${bars}<div class="sub" style="font-size:clamp(26px,3vw,40px)">…ed era ${R.outRole==='imp'?'<b style="color:var(--acc)">l\'impostore!</b>':'<b style="color:var(--civ)">un civile</b>'}</div>`;
+    }
+    c=phase==='guess'?(R.guess==null?`<button class="ghost" id="b3">Non risponde: perde</button>`:`<button class="ghost" id="b3">Sbagliata</button><button class="primary" id="b4">Giusta: vince l'impostore</button>`):`<button class="primary" id="b1">Continua →</button>`;
+  }else if(phase==='over'){
+    const impNames=ip.filter(p=>p.role==='imp').map(p=>esc(p.name)).join(' e ');
+    const rank=[...players.values()].filter(p=>p.score||p.inRound).sort((a,b)=>b.score-a.score);
+    st.innerHTML=`<h2>${R.winner==='civ'?'Vincono i <em style="color:var(--civ)">civili</em>!':`Vince l'<em>impostore</em>!`}</h2>
+      <div class="sub">L'impostore era <b>${impNames}</b></div>
+      <div class="words"><div class="civ"><span class="mute">Parola dei civili</span><b>${esc(R.civWord)}</b></div><div class="imp"><span class="mute">Parola dell'impostore</span><b>${R.impWord?esc(R.impWord):'—'}</b></div></div>
+      <div class="score">${rank.map(p=>`<div><span>${esc(p.name)}${R.gained[p.id]?` <span style="opacity:.8">+${R.gained[p.id]}</span>`:''}</span><span>${p.score}</span></div>`).join('')}</div>
+      <div class="mute" style="font-size:15px">Civili vincitori +1 · impostore vincitore +3</div>`;
+    c=`<button class="ghost" id="b5">Cambia impostazioni</button><button class="primary" id="b1">Nuova manche →</button>`;
+  }
+  ctl.innerHTML=c;
+  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+  on('b1',()=>({reveal:startClues,clues:nextSpeaker,discuss:startVote,vote:closeVote,result:afterResult,over:startRound})[phase]?.());
+  on('b2',startDiscussion);
+  on('b3',()=>{R.guessOk=false;phase='result';afterResult()});
+  on('b4',()=>endRound('imp'));
+  on('b5',()=>$('quit').onclick());
+  if(phase==='guess'&&R.guess!=null&&R.guessOk){/* indovinata esatta: lo mostra, decide chi conduce */}
+}
+addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('wifi').classList.remove('on');
+  if(!$('game').classList.contains('on'))return;
+  if(e.key===' '||e.key==='Enter'){const b=$('b1');if(b){e.preventDefault();b.click()}}
+});
+}
+</script>
+</body>
+</html>
