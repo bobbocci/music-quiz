@@ -61,7 +61,7 @@ button:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
 .net{font-size:14px;margin-top:8px;color:#5b5480}
 </style>
 <section id="setup" class="screen on">
-  <div class="top"><div class="logo">Prime <b>note</b></div><button class="ghost" id="fsBtn">Schermo intero</button></div>
+  <div class="top"><div class="logo">Prime <b>note</b></div><div class="row"><button class="ghost" id="wifiBtn">QR Wi-Fi</button><button class="ghost" id="fsBtn">Schermo intero</button></div></div>
   <div class="lobby">
     <div>
       <h1>Di che canzone si <span>tratta?</span></h1>
@@ -120,6 +120,17 @@ button:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
 .result p{margin:6px 0 0;font-size:clamp(17px,1.4vw,21px)}
 .result a{color:var(--acc)}
 .loading{font-size:22px;color:var(--mute);padding:30px 0}
+.result p a{font-size:15px}
+.rr{margin-top:14px;background:#ffffff0d;border-radius:18px;padding:10px 14px;display:grid;gap:4px}
+.rrh{font-weight:800;color:var(--mute);font-size:15px;padding:4px 0}
+.rrow{display:grid;grid-template-columns:2em minmax(0,1fr) auto 5em;gap:12px;align-items:center;font-size:clamp(18px,1.6vw,24px);font-weight:700;padding:6px 0;border-top:1px solid #ffffff12}
+.rrow:first-of-type .pt{color:var(--acc)}
+.rrow .pos{color:var(--mute)}.rrow .tm{color:var(--mute);font-weight:400;font-size:.75em}.rrow .pt{text-align:right}
+.rrow.no{opacity:.5}
+.wifi{position:fixed;inset:0;background:#120b2ef2;display:none;place-items:center;z-index:20;text-align:center}
+.wifi.on{display:grid}
+.wifi img{width:min(70vh,80vw);background:#fff;padding:16px;border-radius:24px}
+.wifi h2{font-size:clamp(28px,3vw,44px);margin-bottom:18px}
 .loading a{color:var(--acc)}
 .miniqr{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
 .miniqr div{width:64px;height:64px;background:#fff;border-radius:8px;padding:4px}
@@ -166,6 +177,7 @@ button:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
 </section>
 </div>
 
+<div class="wifi" id="wifi" role="dialog" aria-label="QR code del Wi-Fi"><div><h2>Collegati al Wi-Fi</h2><img src="wifi-qr.png" alt="QR code per collegarsi al Wi-Fi"><p class="mute">Inquadralo con la fotocamera, poi inquadra il QR del gioco · tocca o premi Esc per chiudere</p></div></div>
 <script src="vendor/peerjs.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="songs.js"></script>
@@ -199,6 +211,9 @@ $('setup').addEventListener('click',e=>{
   renderSetup();
 });
 renderSetup();
+$('wifiBtn').onclick=()=>$('wifi').classList.add('on');
+$('wifi').onclick=()=>$('wifi').classList.remove('on');
+addEventListener('keydown',e=>{if(e.key==='Escape')$('wifi').classList.remove('on')});
 $('fsBtn').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};
 
 // ---------- Stanza (PeerJS) ----------
@@ -256,11 +271,11 @@ function syncPlayer(p){
   else send(p,{type:'wait',text:phase==='loading'?'Arriva la prossima domanda…':'Aspetta che inizi la partita'});
 }
 function ranking(){return[...players.values()].sort((a,b)=>b.score-a.score)}
-function revealMsg(p){const r=ranking();return{type:'reveal',correct:G.correctIdx,choice:p.last?.choice??null,ok:!!p.last?.ok,pts:p.last?.pts||0,score:p.score,rank:r.indexOf(p)+1,of:r.length,title:G.cur.r.trackName,artist:G.cur.r.artistName,last:G.round>=G.total}}
+function revealMsg(p){const r=G.roundRank||[];return{type:'reveal',correct:G.correctIdx,choice:p.last?.choice??null,ok:!!p.last?.ok,pts:p.last?.pts||0,rank:r.indexOf(p)+1,of:r.length,title:G.cur.r.trackName,artist:G.cur.r.artistName,last:G.round>=G.total}}
 function endMsg(p){const r=ranking();return{type:'end',score:p.score,rank:r.indexOf(p)+1,of:r.length,winner:r[0]?.name}}
 function renderPlayers(){
   const list=ranking();
-  const html=list.map(p=>`<span class="pill${p.online?'':' off'}${phase==='question'&&p.ans!=null?' done':''}">${esc(p.name)}${G?` <span class="s">${p.score}</span>`:''}</span>`).join('');
+  const html=list.map(p=>`<span class="pill${p.online?'':' off'}${phase==='question'&&p.ans!=null?' done':''}">${esc(p.name)}</span>`).join('');
   $('lobbyPlayers').innerHTML=html||'<span class="mute" style="color:#5b5480">Nessun giocatore ancora</span>';
   $('gamePlayers').innerHTML=html;
   const n=online().length;
@@ -383,15 +398,17 @@ function reveal(){
     const ok=p.ans===c;
     const el=Math.max(0,((p.at||0)-G.t0)/1000);
     const pts=ok?Math.max(100,Math.round(1000-Math.min(el,ANSWER_WINDOW)/ANSWER_WINDOW*900)):0;
-    p.score+=pts;p.last={ok,pts,choice:p.ans};
+    p.score+=pts;p.last={ok,pts,choice:p.ans,el:p.ans!=null?el:null};
     if(p.ans!=null)who[p.ans].push(`${esc(p.name)}${ok?' +'+pts:''}`);
   }
   document.querySelectorAll('.opt').forEach((o,i)=>{o.classList.add(i===c?'ok':'dim');$('who'+i).innerHTML=who[i].map(w=>`<span>${w}</span>`).join('')});
   const r=G.cur.r,year=(r.releaseDate||'').slice(0,4);
   $('cover').src=(r.artworkUrl100||'').replace('100x100','600x600');$('cover').classList.add('on');
-  const right=[...players.values()].filter(p=>p.last?.ok).sort((a,b)=>b.last.pts-a.last.pts);
-  $('result').innerHTML=`<h2>${esc(r.trackName)}</h2><p>${esc(r.artistName)}${year?' · '+year:''} — ${right.length?`il più veloce: <b>${esc(right[0].name)}</b>`:'nessuno ha indovinato'}</p>
-    <p style="font-size:15px"><a href="${esc(r.trackViewUrl||'#')}" target="_blank" rel="noopener">Ascolta su Apple Music</a></p>`;
+  G.roundRank=[...players.values()].sort((a,b)=>(b.last.pts-a.last.pts)||((a.last.el??99)-(b.last.el??99)));
+  const right=G.roundRank.filter(p=>p.last.ok);
+  const sec=x=>x==null?'nessuna risposta':x.toFixed(1).replace('.',',')+' s';
+  $('result').innerHTML=`<h2>${esc(r.trackName)}</h2><p>${esc(r.artistName)}${year?' · '+year:''} · <a href="${esc(r.trackViewUrl||'#')}" target="_blank" rel="noopener">Ascolta su Apple Music</a></p>
+    <div class="rr"><div class="rrh">Punti di questa canzone</div>${G.roundRank.map((p,i)=>`<div class="rrow${p.last.ok?'':' no'}"><span class="pos">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="tm">${p.last.ok?sec(p.last.el):p.last.choice==null?'nessuna risposta':'sbagliata'}</span><span class="pt">${p.last.ok?'+'+p.last.pts:'0'}</span></div>`).join('')}</div>`;
   G.history.push({t:r.trackName,a:r.artistName,right:right.map(p=>p.name)});
   au.play().then(()=>$('disc').classList.add('spin')).catch(()=>{});
   $('replay').style.display='none';$('skip').style.display='none';$('answered').textContent='';

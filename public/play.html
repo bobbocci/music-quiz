@@ -179,8 +179,8 @@ function onMsg(d){
       $('resBadge').textContent=d.ok?'🎉':ans?'⏱️':'😬';
       $('resTitle').textContent=d.ok?`Giusto! +${d.pts}`:ans?'Non hai risposto':'Sbagliato';
       $('resSong').textContent=`Era: ${d.title} — ${d.artist}`;
-      $('resScore').textContent=d.score;
-      $('resRank').textContent=`Sei ${d.rank}° su ${d.of}`;
+      $('resScore').textContent='+'+d.pts;
+      $('resRank').textContent=d.rank?`In questa canzone sei ${d.rank}° su ${d.of}`:'';
       document.body.style.background=d.ok?'#0f3b2a':ans?'':'#3b0f1a';
       setTimeout(()=>document.body.style.background='',1200);
       if(navigator.vibrate)navigator.vibrate(d.ok?[40,60,40]:120);
