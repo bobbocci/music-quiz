@@ -36,6 +36,13 @@ label{font-weight:800;display:block;margin:18px 0 8px;text-align:left}
 .ans small{opacity:.85;font-size:clamp(13px,3.6vw,15px)}
 .c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}
 .grid.locked .ans{opacity:.25}.grid.locked .ans.pick{opacity:1;outline:5px solid #fff}
+.ybox{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center}
+.yv{font-family:"Archivo Black";font-size:clamp(84px,28vw,130px);line-height:1;color:var(--acc)}
+#yr{width:100%;height:44px;accent-color:var(--acc);padding:0;border:0;background:none}
+.ysc{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:-12px}
+.ybtn{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ybtn button{background:var(--card);padding:16px 0;font-size:20px;font-weight:800}
+.ybox.locked .ybtn,.ybox.locked #yr{opacity:.3;pointer-events:none}
 .qhead{display:flex;justify-content:space-between;margin-bottom:10px;font-weight:600;color:var(--mute)}
 .badge{font-size:72px;line-height:1}
 .score{font-family:"Archivo Black";font-size:clamp(40px,12vw,64px);color:var(--acc)}
@@ -75,6 +82,17 @@ label{font-weight:800;display:block;margin:18px 0 8px;text-align:left}
     <div class="grid" id="grid"></div>
   </section>
 
+  <section id="s-y" class="screen">
+    <div class="qhead"><span id="yqn"></span><span id="yhint">Scegli l'anno</span></div>
+    <div class="ybox">
+      <div class="yv" id="yv">1990</div>
+      <input type="range" id="yr" min="1950" max="2025" step="1" aria-label="Anno">
+      <div class="ysc"><span id="ymin"></span><span id="ymax"></span></div>
+      <div class="ybtn"><button data-s="-10">−10</button><button data-s="-1">−1</button><button data-s="1">+1</button><button data-s="10">+10</button></div>
+      <button class="primary" id="yok">Conferma</button>
+    </div>
+  </section>
+
   <section id="s-res" class="screen center">
     <div class="badge" id="resBadge"></div>
     <h2 class="big" id="resTitle"></h2>
@@ -106,7 +124,7 @@ $('code').value=(params.get('r')||store.get('pn-code','')).toUpperCase().slice(0
 $('name').value=store.get('pn-name','');
 if(params.get('r')&&!$('name').value)setTimeout(()=>$('name').focus(),300);
 
-let peer=null,conn=null,code='',name='',joined=false,retryT=null,round=0,wake=null;
+let peer=null,conn=null,code='',name='',joined=false,retryT=null,round=0,wake=null,mode='title';
 function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id)}
 function overlay(on,text){$('overlay').classList.toggle('on',on);if(text)$('ovText').textContent=text}
 
@@ -160,6 +178,18 @@ function onMsg(d){
     case 'wait':
       $('waitTitle').textContent=d.text.startsWith('Arriva')?'Pronti…':'Ci sei!';$('waitText').textContent=d.text;show('s-wait');break;
     case 'question':{
+      mode=d.mode||'title';
+      if(mode==='year'){
+        if(d.round!==round||!$('s-y').classList.contains('on')){
+          round=d.round;
+          $('yqn').textContent=`Domanda ${d.round} di ${d.total}`;$('yhint').textContent="Scegli l'anno";
+          const r=$('yr');r.min=d.min;r.max=d.max;r.value=Math.round((d.min+d.max)/20)*10;
+          $('ymin').textContent=d.min;$('ymax').textContent=d.max;$('yv').textContent=r.value;
+          $('yok').disabled=false;$('yok').textContent='Conferma';document.querySelector('.ybox').classList.remove('locked');
+          show('s-y');
+        }
+        break;
+      }
       if(d.round!==round||!$('s-q').classList.contains('on')){
         round=d.round;
         $('qn').textContent=`Domanda ${d.round} di ${d.total}`;$('qhint').textContent='Tocca la risposta';
@@ -173,12 +203,18 @@ function onMsg(d){
         show('s-q');
       }
       break;}
-    case 'locked':lock(d.choice);break;
+    case 'locked':mode==='year'?lockYear(d.choice):lock(d.choice);break;
     case 'reveal':{
       const ans=d.choice==null;
       $('resBadge').textContent=d.ok?'🎉':ans?'⏱️':'😬';
-      $('resTitle').textContent=d.ok?`Giusto! +${d.pts}`:ans?'Non hai risposto':'Sbagliato';
-      $('resSong').textContent=`Era: ${d.title} — ${d.artist}`;
+      if(d.mode==='year'){
+        const diff=ans?null:Math.abs(d.choice-d.year);
+        $('resTitle').textContent=ans?'Non hai risposto':diff===0?'Esatto!':d.ok?'Vicino!':'Troppo lontano';
+        $('resSong').textContent=`${d.title} — ${d.artist} è del ${d.year}`+(ans?'':diff===0?'':` · tu hai detto ${d.choice}`);
+      }else{
+        $('resTitle').textContent=d.ok?'Giusto!':ans?'Non hai risposto':'Sbagliato';
+        $('resSong').textContent=`Era: ${d.title} — ${d.artist}`;
+      }
       $('resScore').textContent='+'+d.pts;
       $('resRank').textContent=d.rank?`In questa canzone sei ${d.rank}° su ${d.of}`:'';
       document.body.style.background=d.ok?'#0f3b2a':ans?'':'#3b0f1a';
@@ -197,6 +233,20 @@ function lock(i){
   g.querySelectorAll('.ans').forEach(b=>b.classList.toggle('pick',+b.dataset.i===i));
   $('qhint').textContent='Risposta inviata ✓';
 }
+function lockYear(y){
+  document.querySelector('.ybox').classList.add('locked');
+  $('yr').value=y;$('yv').textContent=y;
+  $('yok').disabled=true;$('yok').textContent='Inviato ✓';$('yhint').textContent='Risposta inviata ✓';
+}
+const setY=v=>{const r=$('yr');r.value=Math.max(+r.min,Math.min(+r.max,v));$('yv').textContent=r.value};
+$('yr').addEventListener('input',e=>{$('yv').textContent=e.target.value});
+document.querySelector('.ybtn').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){setY(+$('yr').value+ +b.dataset.s);if(navigator.vibrate)navigator.vibrate(10)}});
+$('yok').addEventListener('click',()=>{
+  if($('yok').disabled)return;
+  const y=+$('yr').value;
+  if(navigator.vibrate)navigator.vibrate(25);
+  if(send({type:'answer',id:myId,round,year:y}))lockYear(y);
+});
 $('grid').addEventListener('click',e=>{
   const b=e.target.closest('.ans');const g=$('grid');
   if(!b||g.classList.contains('locked'))return;

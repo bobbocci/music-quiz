@@ -10,7 +10,7 @@ I file del sito sono nella cartella `public/`.
 - `play.html` — controller per i telefoni (si apre dal QR code)
 - `solo.html` — versione a turni su un solo schermo, senza telefoni
 - `wifi.html` e `wifi-qr.png` — QR code per collegarsi al Wi-Fi di casa (anche dal pulsante "QR Wi-Fi" nella schermata iniziale)
-- `songs.js` — elenco dei brani per tema (`Titolo|Artista`, uno per riga). Per aggiungere un tema, copia un blocco e cambia chiave, nome e brani
+- `songs.js` — elenco dei brani per tema (`Titolo|Artista|Anno originale`, uno per riga; l'anno serve alla modalità "Che anno è?"). Per aggiungere un tema, copia un blocco e cambia chiave, nome e brani
 - `vendor/` — PeerJS 1.5.4 (collegamento telefoni ↔ TV) e qrcode-generator 1.4.4
 
 ## Pubblicazione
@@ -21,7 +21,7 @@ Cloudflare Workers collegato al repository GitHub: a ogni push su `main` esegue 
 
 1. Sul Mac apri il sito (`index.html`) e attiva il mirroring sulla Apple TV.
 2. I giocatori inquadrano il QR code, scrivono il nome ed entrano.
-3. Scegli tema, durata e numero di domande, poi "Inizia la partita".
+3. Scegli la modalità ("Indovina il titolo" o "Che anno è?"), il tema, durata e numero di domande, poi "Inizia la partita".
 4. Se l'audio sulla TV arriva in ritardo, alza "Ritardo audio della TV": il cronometro partirà dopo.
 
 ## Note
