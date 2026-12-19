@@ -1,0 +1,28 @@
+# Prime note — quiz musicale
+
+Indovina la canzone da pochi secondi di ascolto. La TV (il Mac in mirroring) fa suonare i brani, i giocatori rispondono dal telefono.
+
+## File
+
+- `index.html` — schermo della TV: scelta del tema, QR code, domande, classifica
+- `play.html` — controller per i telefoni (si apre dal QR code)
+- `solo.html` — versione a turni su un solo schermo, senza telefoni
+- `songs.js` — elenco dei brani per tema (`Titolo|Artista`, uno per riga). Per aggiungere un tema, copia un blocco e cambia chiave, nome e brani
+- `vendor/` — PeerJS 1.5.4 (collegamento telefoni ↔ TV) e qrcode-generator 1.4.4
+
+## Pubblicazione
+
+Cloudflare Pages collegato al repository GitHub, senza build: framework "None", build command vuoto, output directory `/`.
+
+## Come si gioca
+
+1. Sul Mac apri il sito (`index.html`) e attiva il mirroring sulla Apple TV.
+2. I giocatori inquadrano il QR code, scrivono il nome ed entrano.
+3. Scegli tema, durata e numero di domande, poi "Inizia la partita".
+4. Se l'audio sulla TV arriva in ritardo, alza "Ritardo audio della TV": il cronometro partirà dopo.
+
+## Note
+
+- Audio e copertine arrivano dalle anteprime di 30 secondi di iTunes (limite di circa 20 richieste al minuto; il gioco ne fa 1–2 per domanda).
+- Il collegamento tra telefoni e TV usa il servizio pubblico gratuito di PeerJS. Funziona meglio con tutti sullo stesso Wi-Fi.
+- Uso privato: non diffondere il link.

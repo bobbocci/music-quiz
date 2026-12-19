@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz musicale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120b2e;--bg2:#1d1247;--ink:#fff6e8;--mute:#b9aee0;--acc:#ffcf3a;--ok:#3ee08f;--ko:#ff5a6e;--card:#2a1c63}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 700px at 80% -10%,#3b1f8c 0,transparent 60%),radial-gradient(900px 600px at -10% 110%,#7a1f6b 0,transparent 55%),var(--bg);color:var(--ink);font:18px/1.45 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,.big{font-family:"Archivo Black",Inter,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:18px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1280px;margin:0 auto;padding:clamp(16px,3vw,40px)}
+.screen{display:none}.screen.on{display:block}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-family:"Archivo Black";font-size:clamp(22px,2.4vw,30px)}
+.logo b{color:var(--acc)}
+.ghost{background:transparent;border:2px solid #ffffff33;padding:10px 18px;font-weight:600}
+.ghost:hover{border-color:var(--acc)}
+.primary{background:var(--acc);color:#1a1033;font-weight:800;padding:18px 36px;font-size:clamp(20px,2vw,26px)}
+.primary:disabled{opacity:.4;cursor:default}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+#setup h1{font-size:clamp(40px,6vw,84px);margin:28px 0 8px}
+#setup h1 span{color:var(--acc)}
+.lead{font-size:clamp(18px,1.6vw,22px);max-width:60ch;margin:0 0 28px}
+.lbl{font-weight:800;margin:28px 0 12px;font-size:20px}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.theme{background:var(--card);padding:20px;text-align:left;border:3px solid transparent;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
+.theme:hover{transform:translateY(-3px)}
+.theme b{font-family:"Archivo Black";font-size:24px;line-height:1.05}
+.theme small{color:var(--mute);font-size:14px}
+.theme.sel{border-color:var(--acc);background:#3a2585}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.chip{background:var(--card);padding:14px 22px;font-weight:600;border:3px solid transparent}
+.chip.sel{border-color:var(--acc);background:#3a2585}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.teams input{width:100%;font:inherit;font-size:18px;padding:14px 16px;border-radius:14px;border:2px solid #ffffff22;background:#ffffff0d;color:var(--ink)}
+.go{margin-top:36px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+</style>
+<section id="setup" class="screen on">
+  <div class="top"><div class="logo">Prime <b>note</b></div><button class="ghost" id="fsBtn">Schermo intero</button></div>
+  <h1>Di che canzone<br>si <span>tratta?</span></h1>
+  <p class="lead mute">Ascolti pochi secondi, scegli tra quattro titoli. Più rispondi in fretta, più punti fai. Collega il Mac alla TV e giocate tutti insieme.</p>
+
+  <div class="lbl">Scegli il tema</div>
+  <div class="themes" id="themes"></div>
+
+  <div class="lbl">Durata dell'ascolto</div>
+  <div class="row" id="clips"></div>
+
+  <div class="lbl">Numero di domande</div>
+  <div class="row" id="rounds"></div>
+
+  <div class="lbl">Squadre o giocatori <span class="mute" style="font-weight:400">(lascia vuoti i campi che non servono; si risponde a turno)</span></div>
+  <div class="teams" id="teams"></div>
+
+  <div class="go"><button class="primary" id="start">Inizia la partita</button><span class="mute" id="setupMsg"></span></div>
+</section>
+
+<style>
+#game .hud{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.turn{font-size:clamp(20px,2vw,28px);font-weight:800}
+.turn span{color:var(--acc)}
+.scores{display:flex;gap:10px;flex-wrap:wrap}
+.sc{background:#ffffff12;padding:8px 14px;border-radius:12px;font-weight:600}
+.sc.cur{background:var(--acc);color:#1a1033}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,40px);align-items:center}
+@media(max-width:820px){.stage{grid-template-columns:1fr}}
+.disc{position:relative;aspect-ratio:1;max-width:440px;width:100%;margin:0 auto}
+.vinyl{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#111 0 2px,#1c1c1c 2px 5px);box-shadow:0 30px 80px #0008,inset 0 0 0 10px #0a0a0a}
+.vinyl::after{content:"";position:absolute;inset:34%;border-radius:50%;background:radial-gradient(circle,#120b2e 0 9%,var(--acc) 10% 100%)}
+.spin .vinyl{animation:spin 1.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cover{position:absolute;inset:0;width:100%;height:100%;border-radius:24px;object-fit:cover;opacity:0;transform:scale(.9);transition:.35s;box-shadow:0 30px 80px #0009}
+.cover.on{opacity:1;transform:none}
+.qn{font-size:16px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.bar{height:12px;background:#ffffff1a;border-radius:99px;overflow:hidden;margin:6px 0 20px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--ok),var(--acc),var(--ko));transform-origin:left;transition:transform .1s linear}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.opts{grid-template-columns:1fr}}
+.opt{background:var(--card);padding:20px 20px 20px 70px;text-align:left;position:relative;min-height:110px;border:3px solid transparent;transition:.15s}
+.opt:hover:not(:disabled){border-color:#ffffff55;transform:translateY(-2px)}
+.opt .k{position:absolute;left:18px;top:18px;width:38px;height:38px;border-radius:10px;background:#ffffff1f;display:grid;place-items:center;font-weight:800}
+.opt b{display:block;font-size:clamp(19px,1.7vw,25px);line-height:1.15}
+.opt small{color:var(--mute);font-size:clamp(15px,1.2vw,18px)}
+.opt.ok{background:var(--ok);color:#0b2a1a;border-color:var(--ok)}.opt.ok small{color:#0b2a1a}
+.opt.ko{background:var(--ko);color:#2a0a10}.opt.ko small{color:#2a0a10}
+.opt.dim{opacity:.35}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.result{margin-top:18px;min-height:96px}
+.result h2{font-size:clamp(28px,3vw,44px)}
+.result p{margin:6px 0 0;font-size:clamp(17px,1.4vw,21px)}
+.result a{color:var(--acc)}
+.loading{font-size:22px;color:var(--mute);padding:40px 0}
+</style>
+<section id="game" class="screen">
+  <div class="hud">
+    <div class="turn" id="turn"></div>
+    <div class="scores" id="scores"></div>
+    <button class="ghost" id="quit">Esci</button>
+  </div>
+  <div class="stage">
+    <div class="disc" id="disc"><div class="vinyl"></div><img class="cover" id="cover" alt=""></div>
+    <div>
+      <div class="qn" id="qn"></div>
+      <div class="bar"><i id="timebar"></i></div>
+      <div id="loading" class="loading">Carico il brano…</div>
+      <div class="opts" id="opts"></div>
+      <div class="ctl">
+        <button class="ghost" id="replay">↻ Riascolta (spazio)</button>
+        <button class="primary" id="next" style="display:none">Prossima →</button>
+        <span class="mute" style="font-size:15px">Tasti 1–4 per rispondere</span>
+      </div>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#end{text-align:center;padding-top:30px}
+#end h1{font-size:clamp(44px,7vw,96px)}
+#end h1 span{color:var(--acc)}
+.podium{max-width:720px;margin:36px auto;display:grid;gap:12px}
+.pl{display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:18px 24px;border-radius:18px;font-size:clamp(20px,2vw,28px);font-weight:800}
+.pl:first-child{background:var(--acc);color:#1a1033}
+#end .row{justify-content:center}
+.recap{max-width:900px;margin:30px auto 0;text-align:left;display:grid;gap:6px}
+.recap div{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff14}
+.recap span{color:var(--mute)}
+</style>
+<section id="end" class="screen">
+  <h1 id="winner"></h1>
+  <div class="podium" id="podium"></div>
+  <div class="row"><button class="primary" id="again">Gioca ancora</button><button class="ghost" id="home">Cambia tema</button></div>
+  <div class="recap" id="recap"></div>
+</section>
+
+</div>
+
+<script>
+{
+// ---------- Brani per tema: "Titolo|Artista" ----------
+const T = {
+  "70": {n:"Anni '70", d:"Disco, rock e cantautori", s:`Bohemian Rhapsody|Queen
+Hotel California|Eagles
+Stayin' Alive|Bee Gees
+Dancing Queen|ABBA
+Le Freak|Chic
+I Will Survive|Gloria Gaynor
+Imagine|John Lennon
+Superstition|Stevie Wonder
+Go Your Own Way|Fleetwood Mac
+Heart of Glass|Blondie
+Y.M.C.A.|Village People
+Bennie and the Jets|Elton John
+Let It Be|The Beatles
+Wish You Were Here|Pink Floyd
+Born to Run|Bruce Springsteen
+September|Earth, Wind & Fire
+Rivers of Babylon|Boney M.
+Hot Stuff|Donna Summer
+Highway to Hell|AC/DC
+Dream On|Aerosmith
+Don't Stop Me Now|Queen
+Another Brick in the Wall|Pink Floyd
+Pensiero stupendo|Patty Pravo
+Ti amo|Umberto Tozzi
+Gianna|Rino Gaetano
+Emozioni|Lucio Battisti
+Sara|Antonello Venditti`},
+  "80": {n:"Anni '80", d:"Synth, pop e grandi ritornelli", s:`Billie Jean|Michael Jackson
+Like a Virgin|Madonna
+Take On Me|a-ha
+Sweet Child O' Mine|Guns N' Roses
+Livin' on a Prayer|Bon Jovi
+Don't You (Forget About Me)|Simple Minds
+Girls Just Want to Have Fun|Cyndi Lauper
+Every Breath You Take|The Police
+Wake Me Up Before You Go-Go|Wham!
+Footloose|Kenny Loggins
+Eye of the Tiger|Survivor
+Africa|Toto
+Tainted Love|Soft Cell
+Sweet Dreams (Are Made of This)|Eurythmics
+Under Pressure|Queen
+Purple Rain|Prince
+With or Without You|U2
+Never Gonna Give You Up|Rick Astley
+Faith|George Michael
+Jump|Van Halen
+Relax|Frankie Goes to Hollywood
+The Final Countdown|Europe
+Vamos a la playa|Righeira
+Self Control|Raf
+Maledetta primavera|Loretta Goggi
+Gloria|Umberto Tozzi
+Centro di gravità permanente|Franco Battiato`},
+  "90": {n:"Anni '90", d:"Grunge, eurodance, boy band", s:`Smells Like Teen Spirit|Nirvana
+Wonderwall|Oasis
+Wannabe|Spice Girls
+...Baby One More Time|Britney Spears
+Losing My Religion|R.E.M.
+Zombie|The Cranberries
+No Scrubs|TLC
+Bitter Sweet Symphony|The Verve
+Creep|Radiohead
+I Want It That Way|Backstreet Boys
+Gangsta's Paradise|Coolio
+What Is Love|Haddaway
+Rhythm Is a Dancer|Snap!
+Blue (Da Ba Dee)|Eiffel 65
+Ironic|Alanis Morissette
+Vogue|Madonna
+Black or White|Michael Jackson
+Torn|Natalie Imbruglia
+Livin' la Vida Loca|Ricky Martin
+Macarena|Los del Rio
+My Heart Will Go On|Céline Dion
+Children|Robert Miles
+Freed from Desire|Gala
+The Rhythm of the Night|Corona
+Gli spari sopra|Vasco Rossi
+50 Special|Lùnapop
+Penso positivo|Jovanotti`},
+  "00": {n:"Anni 2000", d:"R&B, indie e pop elettronico", s:`Crazy in Love|Beyoncé
+Hey Ya!|OutKast
+Seven Nation Army|The White Stripes
+Mr. Brightside|The Killers
+Umbrella|Rihanna
+Toxic|Britney Spears
+In da Club|50 Cent
+Hips Don't Lie|Shakira
+Clocks|Coldplay
+Rehab|Amy Winehouse
+Poker Face|Lady Gaga
+I Gotta Feeling|Black Eyed Peas
+Crazy|Gnarls Barkley
+Lose Yourself|Eminem
+Can't Get You Out of My Head|Kylie Minogue
+Single Ladies (Put a Ring on It)|Beyoncé
+Yeah!|Usher
+Viva la Vida|Coldplay
+Since U Been Gone|Kelly Clarkson
+Complicated|Avril Lavigne
+Hung Up|Madonna
+Feel Good Inc.|Gorillaz
+Tu es foutu|In-Grid
+Sere nere|Tiziano Ferro
+Salirò|Daniele Silvestri`},
+  "sanremo": {n:"Sanremo", d:"Dal Festival, ieri e oggi", s:`Nel blu dipinto di blu|Domenico Modugno
+Ciao amore ciao|Luigi Tenco
+Perdere l'amore|Massimo Ranieri
+Si può dare di più|Gianni Morandi, Enrico Ruggeri, Umberto Tozzi
+Uomini soli|Pooh
+Vacanze romane|Matia Bazar
+Sarà perché ti amo|Ricchi e Poveri
+Felicità|Al Bano & Romina Power
+La solitudine|Laura Pausini
+Almeno tu nell'universo|Mia Martini
+Quello che le donne non dicono|Fiorella Mannoia
+La terra dei cachi|Elio e le Storie Tese
+Vita spericolata|Vasco Rossi
+Adesso tu|Eros Ramazzotti
+Chiamami ancora amore|Roberto Vecchioni
+L'essenziale|Marco Mengoni
+Due vite|Marco Mengoni
+Occidentali's Karma|Francesco Gabbani
+Grande amore|Il Volo
+Soldi|Mahmood
+Fai rumore|Diodato
+Zitti e buoni|Måneskin
+Musica leggerissima|Colapesce & Dimartino
+Brividi|Mahmood & Blanco
+Cenere|Lazza
+La noia|Angelina Mango
+Balorda nostalgia|Olly`},
+  "ita": {n:"Italiani", d:"Classici della musica italiana", s:`Albachiara|Vasco Rossi
+La donna cannone|Francesco De Gregori
+Azzurro|Adriano Celentano
+Il cielo in una stanza|Mina
+Caruso|Lucio Dalla
+Certe notti|Ligabue
+Sapore di sale|Gino Paoli
+L'ombelico del mondo|Jovanotti
+Generale|Francesco De Gregori
+Bocca di rosa|Fabrizio De André
+Il ragazzo della via Gluck|Adriano Celentano
+Nessuno mi può giudicare|Caterina Caselli
+Grande grande grande|Mina
+La cura|Franco Battiato
+Bella stronza|Marco Masini
+Non me lo so spiegare|Tiziano Ferro
+Mare mare|Luca Carboni
+Piccola stella senza cielo|Ligabue
+Bello e impossibile|Gianna Nannini
+Notte prima degli esami|Antonello Venditti
+Roma capoccia|Antonello Venditti
+4/3/1943|Lucio Dalla
+Il mio canto libero|Lucio Battisti
+La canzone del sole|Lucio Battisti
+Vivere|Vasco Rossi
+Una carezza in un pugno|Adriano Celentano`},
+  "rock": {n:"Rock", d:"Chitarre e riff leggendari", s:`Back in Black|AC/DC
+Smoke on the Water|Deep Purple
+(I Can't Get No) Satisfaction|The Rolling Stones
+Paranoid|Black Sabbath
+Enter Sandman|Metallica
+Thunderstruck|AC/DC
+Paint It Black|The Rolling Stones
+Born in the U.S.A.|Bruce Springsteen
+Should I Stay or Should I Go|The Clash
+Basket Case|Green Day
+Killing in the Name|Rage Against the Machine
+Welcome to the Jungle|Guns N' Roses
+Purple Haze|Jimi Hendrix
+Whole Lotta Love|Led Zeppelin
+Rock and Roll All Nite|KISS
+Come as You Are|Nirvana
+Black Hole Sun|Soundgarden
+Under the Bridge|Red Hot Chili Peppers
+Everlong|Foo Fighters
+Sunday Bloody Sunday|U2
+Born to Be Wild|Steppenwolf
+Another One Bites the Dust|Queen
+Layla|Derek & The Dominos
+Seven Nation Army|The White Stripes
+Bring Me to Life|Evanescence`},
+  "pop": {n:"Pop", d:"Le hit che conoscono tutti", s:`Shape of You|Ed Sheeran
+Blinding Lights|The Weeknd
+Uptown Funk|Mark Ronson
+Rolling in the Deep|Adele
+Bad Romance|Lady Gaga
+Shake It Off|Taylor Swift
+Happy|Pharrell Williams
+Levitating|Dua Lipa
+Thriller|Michael Jackson
+As It Was|Harry Styles
+Flowers|Miley Cyrus
+Someone Like You|Adele
+Firework|Katy Perry
+Diamonds|Rihanna
+Despacito|Luis Fonsi
+Get Lucky|Daft Punk
+Call Me Maybe|Carly Rae Jepsen
+Sorry|Justin Bieber
+bad guy|Billie Eilish
+Espresso|Sabrina Carpenter
+Watermelon Sugar|Harry Styles
+Halo|Beyoncé
+Roar|Katy Perry
+Counting Stars|OneRepublic
+Can't Stop the Feeling!|Justin Timberlake`},
+  "dance": {n:"Disco & Dance", d:"Dalla disco alla house", s:`Le Freak|Chic
+Daddy Cool|Boney M.
+Funkytown|Lipps Inc.
+I Feel Love|Donna Summer
+Gimme! Gimme! Gimme! (A Man After Midnight)|ABBA
+Rhythm Is a Dancer|Snap!
+What Is Love|Haddaway
+Blue (Da Ba Dee)|Eiffel 65
+Freed from Desire|Gala
+Around the World|Daft Punk
+One More Time|Daft Punk
+Sandstorm|Darude
+Titanium|David Guetta
+Levels|Avicii
+Wake Me Up|Avicii
+Don't Start Now|Dua Lipa
+Children|Robert Miles
+Better Off Alone|Alice Deejay
+Infinity 2008|Guru Josh Project
+The Rhythm of the Night|Corona
+Music Sounds Better with You|Stardust
+Lady (Hear Me Tonight)|Modjo
+September|Earth, Wind & Fire
+Gonna Make You Sweat (Everybody Dance Now)|C+C Music Factory`},
+};
+const themes = Object.fromEntries(Object.entries(T).map(([k,v])=>[k,{...v,songs:v.s.split('\n').map(l=>{const[t,a]=l.split('|');return{t:t.trim(),a:a.trim()}})}]));
+themes.mix={n:"Mix di tutto",d:"Tutti i temi insieme",songs:Object.values(themes).flatMap(x=>x.songs)};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\(.*?\)|\[.*?\]/g,'').replace(/ - .*$/,'').replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim();
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+// ---------- Setup ----------
+const cfg=store.get('pn-cfg',{theme:'80',clip:5,rounds:10,teams:['','','','']});
+const ANSWER_WINDOW=20; // secondi per rispondere
+function renderSetup(){
+  $('themes').innerHTML=Object.entries(themes).map(([k,v])=>`<button class="theme${cfg.theme===k?' sel':''}" data-k="${k}"><b>${esc(v.n)}</b><small>${esc(v.d)} · ${v.songs.length} brani</small></button>`).join('');
+  $('clips').innerHTML=[3,5,10,15].map(c=>`<button class="chip${cfg.clip===c?' sel':''}" data-c="${c}">${c} secondi</button>`).join('');
+  $('rounds').innerHTML=[5,10,15,20].map(r=>`<button class="chip${cfg.rounds===r?' sel':''}" data-r="${r}">${r}</button>`).join('');
+}
+$('teams').innerHTML=[0,1,2,3].map(i=>`<input id="team${i}" placeholder="${i===0?'Giocatore 1 (o nome squadra)':'Squadra '+(i+1)}" maxlength="24" value="${esc(cfg.teams[i]||'')}">`).join('');
+$('themes').onclick=e=>{const b=e.target.closest('[data-k]');if(b){cfg.theme=b.dataset.k;renderSetup()}};
+$('clips').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cfg.clip=+b.dataset.c;renderSetup()}};
+$('rounds').onclick=e=>{const b=e.target.closest('[data-r]');if(b){cfg.rounds=+b.dataset.r;renderSetup()}};
+renderSetup();
+$('fsBtn').onclick=()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{})};
+
+// ---------- iTunes (JSONP: funziona anche aprendo il file in locale) ----------
+function jsonp(url){
+  return new Promise((res,rej)=>{
+    const cb='itcb'+Math.random().toString(36).slice(2);
+    const s=document.createElement('script');
+    const done=()=>{clearTimeout(to);delete window[cb];s.remove()};
+    const to=setTimeout(()=>{done();rej(new Error('timeout'))},9000);
+    window[cb]=d=>{done();res(d)};
+    s.onerror=()=>{done();rej(new Error('rete'))};
+    s.src=url+'&callback='+cb;
+    document.head.appendChild(s);
+  });
+}
+let lastErr='';
+async function itunes(url){
+  // 1) fetch diretto (CORS), 2) JSONP come riserva
+  try{
+    const r=await fetch(url,{cache:'force-cache'});
+    if(r.ok)return await r.json();
+    lastErr='iTunes ha risposto con errore '+r.status+(r.status===403||r.status===429?' (troppe richieste: aspetta un minuto)':'');
+  }catch(e){lastErr='fetch: '+e.message}
+  try{return await jsonp(url)}
+  catch(e){lastErr+=' · jsonp: '+e.message;throw new Error('rete')}
+}
+const cache=new Map();
+async function resolve(song){
+  const key=song.t+'|'+song.a;
+  if(cache.has(key))return cache.get(key);
+  const firstArtist=norm(song.a.split(/,|&| e /)[0]);
+  const q=encodeURIComponent(song.t.replace(/[()]/g,'')+' '+song.a.split(/,/)[0]);
+  let best=null;
+  for(const country of['IT','US']){
+    try{
+      const d=await itunes(`https://itunes.apple.com/search?term=${q}&entity=song&limit=15&country=${country}`);
+      const rs=(d.results||[]).filter(r=>r.previewUrl);
+      const nt=norm(song.t);
+      const artOk=r=>{const ra=norm(r.artistName);return ra.includes(firstArtist)||firstArtist.includes(ra)};
+      const titOk=r=>{const rt=norm(r.trackName);return rt===nt||rt.startsWith(nt)||nt.startsWith(rt)||rt.includes(nt)};
+      best=rs.find(r=>artOk(r)&&titOk(r)&&!/live|karaoke|remaster(ed)? live|instrumental/i.test(r.trackName))||rs.find(r=>artOk(r)&&titOk(r))||null;
+      if(best)break;
+    }catch(e){if(e.message==='rete'&&country==='IT')throw e}
+  }
+  cache.set(key,best);
+  return best;
+}
+
+// ---------- Partita ----------
+const au=new Audio();au.preload='auto';
+let G=null,stopT=null,tick=null;
+function teamsFromInputs(){
+  const names=[0,1,2,3].map(i=>$('team'+i).value.trim());
+  cfg.teams=names;store.set('pn-cfg',cfg);
+  const t=names.filter(Boolean);
+  return (t.length?t:['Giocatore']).map(n=>({n,s:0}));
+}
+$('start').onclick=startGame;
+$('again').onclick=startGame;
+$('home').onclick=()=>show('setup');
+$('quit').onclick=()=>{stopAudio();show('setup')};
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);window.scrollTo(0,0)}
+
+async function startGame(){
+  // sblocca l'audio con il click dell'utente
+  // (senza attendere: un file vuoto può lasciare play() in sospeso e richiedere un secondo clic)
+  try{au.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';au.play().catch(()=>{})}catch{}
+  const th=themes[cfg.theme];
+  G={th,teams:teamsFromInputs(),pool:shuffle(th.songs),round:0,total:cfg.rounds,turn:0,history:[],next:null};
+  $('setupMsg').textContent='';
+  show('game');
+  G.next=pick();
+  nextRound();
+}
+async function pick(){
+  while(G.pool.length){
+    const song=G.pool.pop();
+    try{const r=await resolve(song);if(r)return{song,r}}
+    catch(e){return{error:true}}
+  }
+  return null;
+}
+function renderHud(){
+  const multi=G.teams.length>1;
+  $('turn').innerHTML=multi?`Tocca a <span>${esc(G.teams[G.turn].n)}</span>`:`${esc(G.th.n)}`;
+  $('scores').innerHTML=G.teams.map((t,i)=>`<div class="sc${multi&&i===G.turn?' cur':''}">${esc(t.n)} · ${t.s}</div>`).join('');
+}
+async function nextRound(){
+  stopAudio();
+  if(G.round>=G.total)return endGame();
+  G.round++;
+  renderHud();
+  $('qn').textContent=`Domanda ${G.round} di ${G.total}`;
+  $('opts').innerHTML='';$('result').innerHTML='';$('next').style.display='none';$('replay').style.display='';
+  $('cover').classList.remove('on');$('timebar').style.transform='scaleX(1)';
+  $('loading').style.display='';$('loading').textContent='Carico il brano…';
+  const cur=await G.next;
+  if(!cur||cur.error){
+    if(cur&&cur.error){
+      const inside=location.protocol!=='file:';
+      $('loading').innerHTML=`<b>Non riesco a contattare iTunes.</b><br>
+        ${inside?'Sembra che il file sia aperto dentro un\'anteprima: scaricalo e aprilo dal Finder con Chrome o Safari.<br>':''}
+        Prova: <a style="color:var(--acc)" href="https://itunes.apple.com/search?term=queen&entity=song&limit=1" target="_blank" rel="noopener">apri questo link di prova</a>. Se vedi del testo, iTunes funziona; se dà errore, la rete (o un blocco del browser) lo impedisce.<br>
+        <small class="mute">Dettaglio: ${esc(lastErr)} · aperto da: ${esc(location.protocol+'//'+location.host)}</small><br><br>
+        <button class="ghost" id="retry">Riprova</button> <button class="ghost" id="back">Torna ai temi</button>`;
+      $('retry').onclick=()=>{G.round--;G.next=pick();nextRound()};
+      $('back').onclick=()=>show('setup');
+      return;
+    }
+    $('loading').innerHTML='Brani finiti per questo tema!';
+    G.total=G.round-1;setTimeout(()=>G.total>0?endGame():show('setup'),2500);
+    return;
+  }
+  G.next=pick(); // precarica il prossimo
+  G.cur=cur;G.answered=false;
+  const others=shuffle(G.th.songs.filter(s=>norm(s.t)!==norm(cur.song.t))).slice(0,3);
+  G.opts=shuffle([cur.song,...others]);
+  $('opts').innerHTML=G.opts.map((s,i)=>`<button class="opt" data-i="${i}" disabled><span class="k">${i+1}</span><b>${esc(s.t)}</b><small>${esc(s.a)}</small></button>`).join('');
+  try{
+    au.src=cur.r.previewUrl;
+    await new Promise((res,rej)=>{au.onloadedmetadata=res;au.onerror=rej;au.load()});
+    const dur=isFinite(au.duration)?au.duration:30;
+    G.offset=Math.max(0,Math.random()*Math.max(0,dur-cfg.clip-1));
+  }catch{
+    $('loading').textContent='Questo brano non si carica, passo al prossimo…';
+    G.round--;return setTimeout(nextRound,1000);
+  }
+  $('loading').style.display='none';
+  for(const b of document.querySelectorAll('.opt'))b.disabled=false;
+  G.t0=performance.now();
+  playClip();
+  clearInterval(tick);
+  tick=setInterval(()=>{
+    const el=(performance.now()-G.t0)/1000;
+    $('timebar').style.transform=`scaleX(${Math.max(0,1-el/ANSWER_WINDOW)})`;
+    if(el>=ANSWER_WINDOW&&!G.answered)answer(-1);
+  },100);
+}
+async function playClip(){
+  clearTimeout(stopT);
+  try{au.currentTime=G.offset;await au.play();$('disc').classList.add('spin')}catch{}
+  stopT=setTimeout(()=>{if(!G.answered){au.pause();$('disc').classList.remove('spin')}},cfg.clip*1000);
+}
+function stopAudio(){clearTimeout(stopT);clearInterval(tick);au.pause();$('disc').classList.remove('spin')}
+$('replay').onclick=()=>{if(G&&!G.answered&&G.cur)playClip()};
+$('opts').onclick=e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)};
+$('next').onclick=()=>nextRound();
+
+function answer(i){
+  if(G.answered)return;
+  G.answered=true;clearInterval(tick);clearTimeout(stopT);
+  const el=(performance.now()-G.t0)/1000;
+  const correct=G.opts.indexOf(G.cur.song);
+  const ok=i===correct;
+  const pts=ok?Math.max(100,Math.round(1000-(el/ANSWER_WINDOW)*900)):0;
+  const team=G.teams[G.turn];team.s+=pts;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;b.classList.add(k===correct?'ok':k===i?'ko':'dim')});
+  const r=G.cur.r,year=(r.releaseDate||'').slice(0,4);
+  $('cover').src=(r.artworkUrl100||'').replace('100x100','600x600');$('cover').classList.add('on');
+  $('result').innerHTML=`<h2>${ok?`Giusto! +${pts}`:i<0?'Tempo scaduto!':'Sbagliato!'}</h2>
+    <p>${esc(r.trackName)} — ${esc(r.artistName)}${year?' · '+year:''}${!ok||G.teams.length>1?` <span class="mute">(${esc(team.n)})</span>`:''}</p>
+    <p style="font-size:15px"><a href="${esc(r.trackViewUrl||'#')}" target="_blank" rel="noopener">Ascolta su Apple Music</a></p>`;
+  G.history.push({t:r.trackName,a:r.artistName,team:team.n,ok,pts});
+  // lascia suonare il brano durante la rivelazione
+  au.play().then(()=>$('disc').classList.add('spin')).catch(()=>{});
+  $('replay').style.display='none';
+  $('next').style.display='';$('next').textContent=G.round>=G.total?'Vedi la classifica →':'Prossima →';
+  $('next').focus();
+  if(G.teams.length>1)G.turn=(G.turn+1)%G.teams.length;
+  renderHud();
+}
+function endGame(){
+  stopAudio();
+  const rank=[...G.teams].sort((a,b)=>b.s-a.s);
+  $('winner').innerHTML=G.teams.length>1?`Vince <span>${esc(rank[0].n)}</span>!`:`<span>${rank[0].s}</span> punti`;
+  $('podium').innerHTML=rank.map((t,i)=>`<div class="pl"><span>${i+1}. ${esc(t.n)}</span><span>${t.s}</span></div>`).join('');
+  $('recap').innerHTML=G.history.map((h,i)=>`<div>${h.ok?'✅':'❌'} <b>${esc(h.t)}</b> <span>${esc(h.a)}${G.teams.length>1?' · '+esc(h.team):''}${h.ok?' · +'+h.pts:''}</span></div>`).join('');
+  show('end');
+}
+
+// ---------- Tastiera ----------
+addEventListener('keydown',e=>{
+  if(!$('game').classList.contains('on')||e.target.tagName==='INPUT')return;
+  if(/^[1-4]$/.test(e.key)&&!G.answered&&G.opts){const b=document.querySelector(`.opt[data-i="${+e.key-1}"]`);if(b&&!b.disabled)answer(+e.key-1)}
+  else if(e.key===' '){e.preventDefault();G.answered?nextRound():playClip()}
+  else if(e.key==='Enter'&&G.answered){e.preventDefault();nextRound()}
+});
+}
+</script>
+</body>
+</html>
