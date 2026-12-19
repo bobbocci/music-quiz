@@ -213,7 +213,7 @@ function renderSetup(){
   $('modes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button class="chip${cfg.mode===k?' sel':''}" data-m="${k}">${v}</button>`).join('');
   $('modeHint').textContent=cfg.mode==='year'?'Si ascolta il brano e ognuno indica sul telefono l\'anno di uscita: più ci vai vicino, più punti fai.':'Tutti rispondono insieme dal proprio telefono. Più sei veloce, più punti fai.';
   $('themes').innerHTML=Object.entries(themes).map(([k,v])=>`<button class="theme${cfg.theme===k?' sel':''}" data-k="${k}"><b>${esc(v.n)}</b><small>${esc(v.d)}</small></button>`).join('');
-  $('clips').innerHTML=[3,5,10,15].map(c=>`<button class="chip${cfg.clip===c?' sel':''}" data-c="${c}">${c} s</button>`).join('');
+  $('clips').innerHTML=[3,5,10,15,ANSWER_WINDOW].map(c=>`<button class="chip${cfg.clip===c?' sel':''}" data-c="${c}">${c===ANSWER_WINDOW?`Tutto il tempo (${c} s)`:c+' s'}</button>`).join('');
   $('rounds').innerHTML=[5,10,15,20].map(r=>`<button class="chip${cfg.rounds===r?' sel':''}" data-r="${r}">${r}</button>`).join('');
   $('delays').innerHTML=[0,0.5,1,2].map(d=>`<button class="chip${cfg.delay===d?' sel':''}" data-d="${d}">${d===0?'Nessuno':d.toString().replace('.',',')+' s'}</button>`).join('');
   store.set('pn-tv',cfg);
@@ -374,7 +374,7 @@ async function nextRound(){
   if(G.mode==='year'){
     if(!G.year){G.round--;return setTimeout(nextRound,0)}
     G.opts=[];G.correctIdx=-1;
-    $('opts').innerHTML=`<div class="yq"><div class="yy" id="yy">19??</div><div class="mute">Scegli l'anno sul telefono, tra ${G.ymin} e ${G.ymax}</div>
+    $('opts').innerHTML=`<div class="yq"><div class="yy" id="yy">XXXX</div><div class="mute">Scegli l'anno sul telefono, tra ${G.ymin} e ${G.ymax}</div>
       <div class="yl"><span><b>Esatto</b> 1000</span><span><b>±1</b> 800</span><span><b>±2</b> 600</span><span><b>±3–5</b> 400</span><span><b>±6–10</b> 150</span></div></div>`;
   }else{
   const others=shuffle(G.th.songs.filter(s=>norm(s.t)!==norm(cur.song.t))).slice(0,3);

@@ -430,7 +430,7 @@ const cfg=store.get('pn-cfg',{theme:'80',clip:5,rounds:10,teams:['','','','']});
 const ANSWER_WINDOW=20; // secondi per rispondere
 function renderSetup(){
   $('themes').innerHTML=Object.entries(themes).map(([k,v])=>`<button class="theme${cfg.theme===k?' sel':''}" data-k="${k}"><b>${esc(v.n)}</b><small>${esc(v.d)} · ${v.songs.length} brani</small></button>`).join('');
-  $('clips').innerHTML=[3,5,10,15].map(c=>`<button class="chip${cfg.clip===c?' sel':''}" data-c="${c}">${c} secondi</button>`).join('');
+  $('clips').innerHTML=[3,5,10,15,ANSWER_WINDOW].map(c=>`<button class="chip${cfg.clip===c?' sel':''}" data-c="${c}">${c===ANSWER_WINDOW?`Tutto il tempo (${c} secondi)`:c+' secondi'}</button>`).join('');
   $('rounds').innerHTML=[5,10,15,20].map(r=>`<button class="chip${cfg.rounds===r?' sel':''}" data-r="${r}">${r}</button>`).join('');
 }
 $('teams').innerHTML=[0,1,2,3].map(i=>`<input id="team${i}" placeholder="${i===0?'Giocatore 1 (o nome squadra)':'Squadra '+(i+1)}" maxlength="24" value="${esc(cfg.teams[i]||'')}">`).join('');
