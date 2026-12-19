@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lunghezza d'onda · TV</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10162b;--ink:#f6f1e7;--mute:#a7b0d0;--acc:#ff9f1c;--card:#1b2445;--card2:#253163;--A:#4cc9f0;--B:#f72585;--z2:#ffd166;--z3:#ff9f1c;--z4:#ef476f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1100px 700px at 85% -10%,#2a3a8c 0,transparent 60%),radial-gradient(900px 600px at -10% 110%,#6b2a5b 0,transparent 55%),var(--bg);color:var(--ink);font:18px/1.45 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2{font-family:"Archivo Black",Inter,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:18px}
+button:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1360px;margin:0 auto;padding:clamp(16px,3vw,40px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-family:"Archivo Black";font-size:clamp(22px,2.4vw,30px)}.logo b{color:var(--acc)}
+.ghost{background:transparent;border:2px solid #ffffff33;padding:10px 18px;font-weight:600}
+.ghost:hover{border-color:var(--acc)}
+a.ghost{color:inherit;text-decoration:none;border-radius:18px;display:inline-block}
+.primary{background:var(--acc);color:#1b1206;font-weight:800;padding:18px 36px;font-size:clamp(20px,2vw,26px)}
+.primary:disabled{opacity:.4;cursor:default}
+.mute{color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--card);padding:10px 18px;font-weight:600;border:3px solid transparent}
+.chip.sel{border-color:var(--acc);background:var(--card2)}
+.screen{display:none}.screen.on{display:block}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:#ffffff14;padding:8px 14px;border-radius:12px;font-weight:600}
+.pill.off{opacity:.45}
+.pill.A{box-shadow:inset 0 -4px 0 var(--A)}.pill.B{box-shadow:inset 0 -4px 0 var(--B)}
+.pill.psy{background:var(--acc);color:#1b1206}
+.pill.ok{outline:3px solid #fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.lobby{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,48px);margin-top:20px}
+@media(max-width:900px){.lobby{grid-template-columns:1fr}}
+#setup h1{font-size:clamp(40px,5vw,72px);margin:6px 0 10px}
+#setup h1 span{color:var(--acc)}
+.rules{display:grid;gap:10px;margin:18px 0 0;padding:0;list-style:none;counter-reset:r}
+.rules li{background:var(--card);border-radius:16px;padding:14px 16px 14px 60px;position:relative;counter-increment:r}
+.rules li::before{content:counter(r);position:absolute;left:16px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#1b1206;display:grid;place-items:center;font-weight:800}
+.lbl{font-weight:800;margin:22px 0 10px;font-size:18px}
+.join{background:#f6f1e7;color:#10162b;border-radius:28px;padding:clamp(18px,2vw,28px);text-align:center}
+.join h2{font-size:clamp(22px,2vw,30px)}
+.qr{width:min(100%,300px);aspect-ratio:1;margin:14px auto;background:#fff;border-radius:16px;padding:10px}
+.qr svg{width:100%;height:100%;display:block}
+.code{font-family:"Archivo Black";font-size:clamp(44px,5vw,72px);letter-spacing:.12em;line-height:1}
+.url{font-size:14px;word-break:break-all;color:#4a5375;margin-top:6px}
+.net{font-size:14px;margin-top:8px;color:#4a5375}
+.join .pills{justify-content:center;margin-top:16px}.join .pill{background:#10162b14}
+.go{margin-top:28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+</style>
+<section id="setup" class="screen on">
+  <div class="top"><div class="logo">Lunghezza d'<b>onda</b></div><div class="row"><a class="ghost" href="./">Quiz musicale</a><a class="ghost" href="impostore.html">L'impostore</a><button class="ghost" id="wifiBtn">QR Wi-Fi</button><button class="ghost" id="fsBtn">Schermo intero</button></div></div>
+  <div class="lobby">
+    <div>
+      <h1>Siete sulla stessa <span>lunghezza d'onda?</span></h1>
+      <ol class="rules">
+        <li>A turno uno di voi è il <b>sensitivo</b>: vede sul telefono dove sta il bersaglio nascosto sulla scala.</li>
+        <li>Dà <b>un indizio</b>: una cosa che secondo lui sta proprio lì. Non una direzione! Poi resta zitto.</li>
+        <li>Gli altri discutono e spostano la lancetta dal telefono. Più è vicina al bersaglio, più punti: 4, 3 o 2.</li>
+      </ol>
+      <div class="lbl">Modalità</div>
+      <div class="row" id="modes"></div>
+      <p class="mute" id="modeHint" style="margin:10px 0 0;max-width:62ch"></p>
+      <div class="lbl" id="lenLbl"></div>
+      <div class="row" id="lens"></div>
+      <div class="go"><button class="primary" id="start" disabled>Inizia</button><span class="mute" id="startMsg"></span></div>
+    </div>
+    <aside class="join">
+      <h2>Inquadra e gioca</h2>
+      <div class="qr" id="qr"></div>
+      <div class="code" id="code">····</div>
+      <div class="url" id="url"></div>
+      <div class="net" id="net">Apro la stanza…</div>
+      <div class="pills" id="lobbyPlayers"></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+#game .hud{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.turnLbl{font-size:clamp(20px,2vw,28px);font-weight:800}.turnLbl span{color:var(--acc)}
+.sc{display:flex;gap:12px;align-items:center}
+.sc div{padding:8px 16px;border-radius:14px;background:#ffffff12;font-weight:800;font-size:22px}
+.sc .A{box-shadow:inset 0 -5px 0 var(--A)}.sc .B{box-shadow:inset 0 -5px 0 var(--B)}
+.sc .act{outline:3px solid var(--acc)}
+.board{background:var(--card);border-radius:32px;padding:clamp(18px,3vw,40px);text-align:center}
+.who{font-size:clamp(18px,1.6vw,24px);color:var(--mute)}
+.who b{color:var(--ink)}
+.clue{font-family:"Archivo Black";font-size:clamp(34px,4.4vw,68px);line-height:1.05;min-height:1.1em;margin:6px 0 4px}
+.clue.wait{color:#ffffff40}
+.dialwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr) minmax(0,1fr);align-items:end;gap:12px;margin-top:8px}
+.end{font-family:"Archivo Black";font-size:clamp(20px,2.4vw,36px);line-height:1.1;padding-bottom:6%}
+.end.l{text-align:right}.end.r{text-align:left}
+#dial{width:100%;display:block}
+.msg{font-size:clamp(20px,2vw,30px);margin-top:10px;min-height:1.4em}
+.msg b{color:var(--acc)}
+.ctl{display:flex;justify-content:flex-end;gap:12px;margin-top:16px;flex-wrap:wrap}
+.final{display:grid;gap:10px;max-width:640px;margin:16px auto 0}
+.final div{display:flex;justify-content:space-between;background:#ffffff10;padding:10px 18px;border-radius:14px;font-size:22px;font-weight:700}
+@media(max-width:700px){.dialwrap{grid-template-columns:1fr}.end.l,.end.r{text-align:center;padding:0}}
+</style>
+<section id="game" class="screen">
+  <div class="hud">
+    <div class="turnLbl" id="turnLbl"></div>
+    <div class="sc" id="score"></div>
+    <div class="pills" id="gamePlayers"></div>
+    <button class="ghost" id="quit">Esci</button>
+  </div>
+  <div class="board">
+    <div class="who" id="who"></div>
+    <div class="clue" id="clue"></div>
+    <div class="dialwrap">
+      <div class="end l" id="endL"></div>
+      <svg id="dial" viewBox="0 0 200 106" aria-label="Quadrante"></svg>
+      <div class="end r" id="endR"></div>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div class="ctl" id="ctl"></div>
+</section>
+</div>
+
+<style>
+.wifi{position:fixed;inset:0;background:#10162bf2;display:none;place-items:center;z-index:20;text-align:center}
+.wifi.on{display:grid}
+.wifi img{width:min(70vh,80vw);background:#fff;padding:16px;border-radius:24px}
+.wifi h2{font-size:clamp(28px,3vw,44px);margin-bottom:18px}
+</style>
+<div class="wifi" id="wifi" role="dialog" aria-label="QR code del Wi-Fi"><div><h2>Collegati al Wi-Fi</h2><img src="wifi-qr.png" alt="QR code per collegarsi al Wi-Fi"><p class="mute">Tocca o premi Esc per chiudere</p></div></div>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="onda-scale.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const SCALES=window.SCALES.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(s=>s.length===2&&s[0]&&s[1]);
+// fasce di punteggio: distanza dal bersaglio (scala 0–100)
+const BANDS=[[4,4],[11,3],[18,2]];
+const pointsFor=d=>{for(const[w,p]of BANDS)if(d<=w)return p;return 0};
+const MODES={coop:'Cooperativa',teams:'A squadre'};
+const HINT={coop:'Tutti insieme contro il gioco: il sensitivo cambia a ogni turno e sommate i punti. Va bene anche in 2 o 3.',
+            teams:'Due squadre si sfidano. Dopo la mossa di una squadra, l\'altra scommette se il bersaglio è più a sinistra o più a destra: se indovina prende 1 punto. Vince chi arriva prima a 10. Servono almeno 4 giocatori.'};
+const cfg=Object.assign({mode:'coop',turns:10},store.get('onda-tv',{}));
+let used=store.get('onda-used',[]);
+
+// ---------- Quadrante ----------
+const CX=100,CY=100,R=92;
+const pt=(p,r)=>{const t=Math.PI*(1-p/100);return[CX+r*Math.cos(t),CY-r*Math.sin(t)]};
+const wedge=(a,b,fill,r=R)=>{a=Math.max(0,a);b=Math.min(100,b);if(b<=a)return'';const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return`<path d="M${CX},${CY} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 0 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${fill}"/>`};
+function drawDial(pos,target,showTarget){
+  let s=wedge(0,100,'#0c1124')+wedge(0,100,'#ffffff08',R-1);
+  if(showTarget&&target!=null){
+    const z=[[18,'var(--z2)'],[11,'var(--z3)'],[4,'var(--z4)']];
+    for(const[w,c]of z)s+=wedge(target-w,target+w,c);
+    for(const[w,p]of[[14.5,2],[7.5,3],[0,4]]){for(const sg of w?[-1,1]:[0]){const pp=target+sg*w;if(pp<2||pp>98)continue;const[x,y]=pt(pp,R-10);s+=`<text x="${x}" y="${y}" font-size="7" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#1b1206">${p}</text>`}}
+  }
+  for(let i=0;i<=20;i++){const[x1,y1]=pt(i*5,R),[x2,y2]=pt(i*5,R-(i%10?3:6));s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff55" stroke-width=".6"/>`}
+  if(pos!=null){const[x,y]=pt(pos,R-4);s+=`<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="#f6f1e7" stroke-width="2.6" stroke-linecap="round"/>`}
+  s+=`<circle cx="${CX}" cy="${CY}" r="7" fill="var(--acc)"/>`;
+  $('dial').innerHTML=s;
+}
+
+// ---------- Impostazioni ----------
+function renderSetup(){
+  $('modes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button class="chip${cfg.mode===k?' sel':''}" data-m="${k}">${v}</button>`).join('');
+  $('modeHint').textContent=HINT[cfg.mode];
+  $('lenLbl').textContent=cfg.mode==='coop'?'Numero di turni':'Punti per vincere';
+  $('lens').innerHTML=cfg.mode==='coop'?[6,10,15].map(n=>`<button class="chip${cfg.turns===n?' sel':''}" data-t="${n}">${n}</button>`).join(''):'<span class="chip sel">10</span>';
+  store.set('onda-tv',cfg);renderPlayers();
+}
+$('setup').addEventListener('click',e=>{const b=e.target.closest('[data-m],[data-t]');if(!b)return;if(b.dataset.m)cfg.mode=b.dataset.m;if(b.dataset.t)cfg.turns=+b.dataset.t;renderSetup()});
+$('wifiBtn').onclick=()=>$('wifi').classList.add('on');
+$('wifi').onclick=()=>$('wifi').classList.remove('on');
+$('fsBtn').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();p?.catch?.(()=>{})};
+
+// ---------- Stanza ----------
+let peer=null,code='';
+const players=new Map(); // id -> {id,name,conn,online,team}
+let G=null;
+function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+function openRoom(){
+  const L='ABCDEFGHJKMNPQRSTUVWXYZ';
+  code=Array.from({length:4},()=>L[Math.random()*L.length|0]).join('');
+  peer=new Peer('onda-'+code.toLowerCase(),{debug:0});
+  peer.on('open',()=>{const url=new URL('onda-gioca.html?r='+code,location.href).href;$('code').textContent=code;$('url').textContent=url;$('qr').innerHTML=qrSvg(url);$('net').textContent='Stanza aperta. Meglio se siete tutti sullo stesso Wi-Fi.'});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();return openRoom()}if(e.type!=='peer-unavailable')$('net').textContent='Problema di rete ('+e.type+'): riprovo…'});
+  peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch{}},1500));
+  peer.on('connection',conn=>{conn.on('data',d=>onMsg(conn,d));conn.on('close',()=>{for(const p of players.values())if(p.conn===conn)p.online=false;renderPlayers()});conn.on('error',()=>{})});
+}
+const send=(p,m)=>{try{if(p.conn&&p.conn.open)p.conn.send(m)}catch{}};
+const online=()=>[...players.values()].filter(p=>p.online);
+const psychic=()=>G&&players.get(G.psy);
+const isGuesser=p=>G&&p.id!==G.psy&&(G.mode==='coop'||p.team===G.active);
+const isBettor=p=>G&&G.mode==='teams'&&p.team&&p.team!==G.active;
+
+function onMsg(conn,d){
+  if(!d||typeof d!=='object')return;
+  let p=players.get(d.id);
+  if(d.type==='join'&&typeof d.id==='string'){
+    const name=String(d.name||'').replace(/\s+/g,' ').trim().slice(0,16)||'Giocatore';
+    if(!p){p={id:d.id,name};players.set(d.id,p);if(G&&G.mode==='teams')p.team=smallerTeam()}
+    p.name=name;p.conn=conn;p.online=true;
+    send(p,{type:'welcome',name:p.name});sync(p);renderPlayers();return;
+  }
+  if(!p||!G)return;
+  if(d.type==='clue'&&G.phase==='clue'&&p.id===G.psy){
+    const t=String(d.text||'').replace(/\s+/g,' ').trim().slice(0,60);if(!t)return;
+    G.clue=t;G.phase='guess';render();syncAll();
+  }else if(d.type==='skip'&&G.phase==='clue'&&p.id===G.psy&&!G.skipped){G.skipped=true;newScale();render();syncAll()}
+  else if(d.type==='move'&&G.phase==='guess'&&isGuesser(p)){
+    const v=Math.max(0,Math.min(100,+d.pos));if(!isFinite(v))return;
+    G.pos=v;G.mover=p.name;drawDial(G.pos,null,false);$('msg').innerHTML=`Muove <b>${esc(p.name)}</b> · discutete e confermate quando siete d'accordo`;
+    for(const q of players.values())if(q!==p&&isGuesser(q))send(q,{type:'pos',pos:v,by:p.name});
+  }else if(d.type==='lock'&&G.phase==='guess'&&isGuesser(p))lockGuess();
+  else if(d.type==='bet'&&G.phase==='bet'&&isBettor(p)&&(d.side==='L'||d.side==='R')){
+    G.bets[p.id]=d.side;sync(p);renderPlayers();render();
+    if(online().filter(isBettor).every(q=>G.bets[q.id]))setTimeout(()=>{if(G.phase==='bet')reveal()},600);
+  }
+}
+function view(p){
+  const v={type:'view',name:p.name};
+  if(!G){v.phase='lobby';return v}
+  Object.assign(v,{phase:G.phase,mode:G.mode,turn:G.turn,scale:G.scale,clue:G.clue,psyName:psychic()?.name,isPsy:p.id===G.psy,team:p.team||null,active:G.active,pos:G.pos});
+  if(G.phase==='clue'&&p.id===G.psy){v.target=G.target;v.canSkip=!G.skipped}
+  if(G.phase==='guess')v.role=p.id===G.psy?'psy':isGuesser(p)?'guess':'watch';
+  if(G.phase==='bet'){v.role=isBettor(p)?'bet':'watch';v.myBet=G.bets[p.id]||null}
+  if(G.phase==='reveal'||G.phase==='over'){v.target=G.target;v.pts=G.lastPts;v.betOk=G.lastBetOk;v.score=G.score;v.result=G.resultText}
+  return v;
+}
+const sync=p=>send(p,view(p));
+const syncAll=()=>{for(const p of players.values())sync(p)};
+function smallerTeam(){const a=[...players.values()].filter(p=>p.team==='A').length,b=[...players.values()].filter(p=>p.team==='B').length;return a<=b?'A':'B'}
+function renderPlayers(){
+  const list=[...players.values()];
+  const html=list.map(p=>`<span class="pill${p.online?'':' off'}${G&&G.mode==='teams'&&p.team?' '+p.team:''}${G&&p.id===G.psy?' psy':''}${G&&G.phase==='bet'&&G.bets[p.id]?' ok':''}">${esc(p.name)}</span>`).join('');
+  $('lobbyPlayers').innerHTML=html||'<span style="color:#4a5375">Nessun giocatore ancora</span>';
+  $('gamePlayers').innerHTML=html;
+  const n=online().length,min=cfg.mode==='teams'?4:2;
+  $('start').disabled=n<min;
+  $('startMsg').textContent=n<min?`Servono almeno ${min} giocatori. Ora: ${n}`:`${n} giocatori pronti`;
+}
+openRoom();renderSetup();
+
+// ---------- Partita ----------
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id)}
+$('start').onclick=startGame;
+$('quit').onclick=()=>{G=null;show('setup');renderPlayers();syncAll()};
+function newScale(){
+  let pool=SCALES.map((_,i)=>i).filter(i=>!used.includes(i));
+  if(!pool.length){used=[];pool=SCALES.map((_,i)=>i)}
+  const i=pool[Math.random()*pool.length|0];used.push(i);store.set('onda-used',used);
+  G.scale=SCALES[i];G.target=8+Math.random()*84;
+}
+function startGame(){
+  const ps=shuffle(online());
+  G={mode:cfg.mode,turn:0,turns:cfg.turns,goal:10,order:ps.map(p=>p.id),idx:{A:0,B:0},score:cfg.mode==='coop'?0:{A:0,B:0},history:[]};
+  if(G.mode==='teams')ps.forEach((p,i)=>p.team=i%2?'B':'A');else for(const p of players.values())p.team=null;
+  G.active='B';
+  show('game');nextTurn();
+}
+function nextTurn(){
+  G.turn++;G.phase='clue';G.clue='';G.pos=50;G.bets={};G.skipped=false;G.lastPts=null;G.lastBetOk=null;G.resultText='';
+  if(G.mode==='coop'){
+    const ids=G.order.filter(id=>players.get(id)?.online);
+    for(const p of online())if(!G.order.includes(p.id))G.order.push(p.id),ids.push(p.id);
+    G.psy=ids[(G.turn-1)%ids.length];
+  }else{
+    G.active=G.active==='A'?'B':'A';
+    const team=online().filter(p=>p.team===G.active);
+    G.psy=team[G.idx[G.active]++%team.length].id;
+  }
+  newScale();render();syncAll();renderPlayers();
+}
+function lockGuess(){
+  if(G.phase!=='guess')return;
+  if(G.mode==='teams'&&online().some(isBettor)){G.phase='bet';render();syncAll();renderPlayers()}
+  else reveal();
+}
+function reveal(){
+  const d=Math.abs(G.pos-G.target),pts=pointsFor(d);
+  G.lastPts=pts;
+  if(G.mode==='coop'){G.score+=pts}
+  else{
+    G.score[G.active]+=pts;
+    const votes=Object.values(G.bets),L=votes.filter(x=>x==='L').length,Rr=votes.length-L;
+    const side=L>Rr?'L':Rr>L?'R':null,truth=G.target<G.pos?'L':'R';
+    G.lastBetOk=side?side===truth:null;
+    if(side&&side===truth&&pts<4)G.score[G.active==='A'?'B':'A']+=1;
+    G.betSide=side;
+  }
+  G.history.push({scale:G.scale,clue:G.clue,psy:psychic()?.name,pts});
+  G.resultText=pts===4?'Centro perfetto!':pts===3?'Vicinissimi!':pts===2?'Ci siete andati vicino':'Fuori bersaglio';
+  G.phase='reveal';
+  if(G.mode==='coop'&&G.turn>=G.turns)G.final=true;
+  if(G.mode==='teams'&&(G.score.A>=G.goal||G.score.B>=G.goal)&&G.score.A!==G.score.B)G.final=true;
+  render();syncAll();renderPlayers();
+}
+function finish(){G.phase='over';render();syncAll();renderPlayers()}
+
+function render(){
+  if(!G)return;
+  const tl=G.mode==='coop'?`Turno <span>${G.turn}</span> di ${G.turns}`:`Turno <span>${G.turn}</span> · tocca alla squadra <span style="color:var(--${G.active})">${G.active==='A'?'azzurra':'fucsia'}</span>`;
+  $('turnLbl').innerHTML=tl;
+  $('score').innerHTML=G.mode==='coop'?`<div>${G.score} punti</div>`:`<div class="A${G.active==='A'?' act':''}">Azzurri ${G.score.A}</div><div class="B${G.active==='B'?' act':''}">Fucsia ${G.score.B}</div>`;
+  $('endL').textContent=G.scale[0];$('endR').textContent=G.scale[1];
+  const psy=psychic(),ctl=$('ctl');let c='',msg='';
+  if(G.phase==='clue'){
+    $('who').innerHTML=`Il sensitivo è <b>${esc(psy?.name)}</b>`;
+    $('clue').textContent='sta pensando all\'indizio…';$('clue').className='clue wait';
+    drawDial(null,null,false);
+    msg='Solo lui vede il bersaglio sul telefono.';
+    c=`<button class="ghost" id="bSkip">Salta questo turno</button>`;
+  }else if(G.phase==='guess'){
+    $('who').innerHTML=`Indizio di <b>${esc(psy?.name)}</b>`;
+    $('clue').textContent=`«${G.clue}»`;$('clue').className='clue';
+    drawDial(G.pos,null,false);
+    msg=`${G.mode==='teams'?'La squadra '+(G.active==='A'?'azzurra':'fucsia'):'Tutti tranne il sensitivo'}: spostate la lancetta dal telefono. ${esc(psy?.name)} non può parlare!`;
+    c=`<button class="primary" id="bLock">Confermiamo qui</button>`;
+  }else if(G.phase==='bet'){
+    const n=online().filter(isBettor).length,v=Object.keys(G.bets).length;
+    drawDial(G.pos,null,false);
+    msg=`Squadra ${G.active==='A'?'fucsia':'azzurra'}: il bersaglio è più a <b>sinistra</b> o più a <b>destra</b> della lancetta? Votate dal telefono (${v} su ${n}).`;
+    c=`<button class="primary" id="bReveal">Rivela</button>`;
+  }else if(G.phase==='reveal'||G.phase==='over'){
+    $('who').innerHTML=`Indizio di <b>${esc(psy?.name)}</b>`;
+    $('clue').textContent=`«${G.clue}»`;$('clue').className='clue';
+    drawDial(G.pos,G.target,true);
+    msg=`<b>${G.resultText}</b> · ${G.lastPts?'+'+G.lastPts+' punti':'0 punti'}`;
+    if(G.mode==='teams'&&G.betSide)msg+=` · la scommessa degli avversari è ${G.lastBetOk?(G.lastPts<4?'giusta: +1':'giusta, ma il centro annulla il punto'):'sbagliata'}`;
+    if(G.phase==='over'){
+      if(G.mode==='coop'){const avg=G.score/G.turns,lvl=avg>=3?'Siete telepatici!':avg>=2.2?'Ottima sintonia':avg>=1.4?'Vi capite, abbastanza…':'Siete su frequenze diverse!';
+        msg=`<b>${G.score} punti</b> in ${G.turns} turni · ${lvl}`}
+      else{const w=G.score.A>G.score.B?'A':'B';msg=`Vince la squadra <b style="color:var(--${w})">${w==='A'?'azzurra':'fucsia'}</b>! ${G.score.A} a ${G.score.B}`}
+      c=`<button class="ghost" id="bHome">Cambia impostazioni</button><button class="primary" id="bAgain">Nuova partita</button>`;
+    }else c=`<button class="primary" id="bNext">${G.final?'Risultato finale →':'Prossimo turno →'}</button>`;
+  }
+  $('msg').innerHTML=msg;ctl.innerHTML=c;
+  const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
+  on('bSkip',()=>{G.turn--;if(G.mode==='teams')G.active=G.active==='A'?'B':'A';nextTurn()});
+  on('bLock',lockGuess);on('bReveal',reveal);
+  on('bNext',()=>G.final?finish():nextTurn());
+  on('bAgain',startGame);on('bHome',()=>$('quit').onclick());
+}
+addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('wifi').classList.remove('on');
+  if(!$('game').classList.contains('on'))return;
+  if(e.key==='Enter'||e.key===' '){const b=$('bNext')||$('bLock')||$('bReveal');if(b){e.preventDefault();b.click()}}
+});
+}
+</script>
+</body>
+</html>
