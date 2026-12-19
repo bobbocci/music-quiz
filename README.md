@@ -4,6 +4,8 @@ Indovina la canzone da pochi secondi di ascolto. La TV (il Mac in mirroring) fa 
 
 ## File
 
+I file del sito sono nella cartella `public/`.
+
 - `index.html` — schermo della TV: scelta del tema, QR code, domande, classifica
 - `play.html` — controller per i telefoni (si apre dal QR code)
 - `solo.html` — versione a turni su un solo schermo, senza telefoni
@@ -12,7 +14,7 @@ Indovina la canzone da pochi secondi di ascolto. La TV (il Mac in mirroring) fa 
 
 ## Pubblicazione
 
-Cloudflare Pages collegato al repository GitHub, senza build: framework "None", build command vuoto, output directory `/`.
+Cloudflare Workers collegato al repository GitHub: a ogni push su `main` esegue `npx wrangler deploy`, che pubblica la cartella `public/` secondo `wrangler.jsonc`. (In alternativa, con Cloudflare Pages: build command vuoto, output directory `public`.)
 
 ## Come si gioca
 
