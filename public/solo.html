@@ -148,276 +148,14 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--acc);outline-of
 
 </div>
 
+<script src="songs.js"></script>
 <script>
 {
-// ---------- Brani per tema: "Titolo|Artista" ----------
-const T = {
-  "70": {n:"Anni '70", d:"Disco, rock e cantautori", s:`Bohemian Rhapsody|Queen
-Hotel California|Eagles
-Stayin' Alive|Bee Gees
-Dancing Queen|ABBA
-Le Freak|Chic
-I Will Survive|Gloria Gaynor
-Imagine|John Lennon
-Superstition|Stevie Wonder
-Go Your Own Way|Fleetwood Mac
-Heart of Glass|Blondie
-Y.M.C.A.|Village People
-Bennie and the Jets|Elton John
-Let It Be|The Beatles
-Wish You Were Here|Pink Floyd
-Born to Run|Bruce Springsteen
-September|Earth, Wind & Fire
-Rivers of Babylon|Boney M.
-Hot Stuff|Donna Summer
-Highway to Hell|AC/DC
-Dream On|Aerosmith
-Don't Stop Me Now|Queen
-Another Brick in the Wall|Pink Floyd
-Pensiero stupendo|Patty Pravo
-Ti amo|Umberto Tozzi
-Gianna|Rino Gaetano
-Emozioni|Lucio Battisti
-Sara|Antonello Venditti`},
-  "80": {n:"Anni '80", d:"Synth, pop e grandi ritornelli", s:`Billie Jean|Michael Jackson
-Like a Virgin|Madonna
-Take On Me|a-ha
-Sweet Child O' Mine|Guns N' Roses
-Livin' on a Prayer|Bon Jovi
-Don't You (Forget About Me)|Simple Minds
-Girls Just Want to Have Fun|Cyndi Lauper
-Every Breath You Take|The Police
-Wake Me Up Before You Go-Go|Wham!
-Footloose|Kenny Loggins
-Eye of the Tiger|Survivor
-Africa|Toto
-Tainted Love|Soft Cell
-Sweet Dreams (Are Made of This)|Eurythmics
-Under Pressure|Queen
-Purple Rain|Prince
-With or Without You|U2
-Never Gonna Give You Up|Rick Astley
-Faith|George Michael
-Jump|Van Halen
-Relax|Frankie Goes to Hollywood
-The Final Countdown|Europe
-Vamos a la playa|Righeira
-Self Control|Raf
-Maledetta primavera|Loretta Goggi
-Gloria|Umberto Tozzi
-Centro di gravità permanente|Franco Battiato`},
-  "90": {n:"Anni '90", d:"Grunge, eurodance, boy band", s:`Smells Like Teen Spirit|Nirvana
-Wonderwall|Oasis
-Wannabe|Spice Girls
-...Baby One More Time|Britney Spears
-Losing My Religion|R.E.M.
-Zombie|The Cranberries
-No Scrubs|TLC
-Bitter Sweet Symphony|The Verve
-Creep|Radiohead
-I Want It That Way|Backstreet Boys
-Gangsta's Paradise|Coolio
-What Is Love|Haddaway
-Rhythm Is a Dancer|Snap!
-Blue (Da Ba Dee)|Eiffel 65
-Ironic|Alanis Morissette
-Vogue|Madonna
-Black or White|Michael Jackson
-Torn|Natalie Imbruglia
-Livin' la Vida Loca|Ricky Martin
-Macarena|Los del Rio
-My Heart Will Go On|Céline Dion
-Children|Robert Miles
-Freed from Desire|Gala
-The Rhythm of the Night|Corona
-Gli spari sopra|Vasco Rossi
-50 Special|Lùnapop
-Penso positivo|Jovanotti`},
-  "00": {n:"Anni 2000", d:"R&B, indie e pop elettronico", s:`Crazy in Love|Beyoncé
-Hey Ya!|OutKast
-Seven Nation Army|The White Stripes
-Mr. Brightside|The Killers
-Umbrella|Rihanna
-Toxic|Britney Spears
-In da Club|50 Cent
-Hips Don't Lie|Shakira
-Clocks|Coldplay
-Rehab|Amy Winehouse
-Poker Face|Lady Gaga
-I Gotta Feeling|Black Eyed Peas
-Crazy|Gnarls Barkley
-Lose Yourself|Eminem
-Can't Get You Out of My Head|Kylie Minogue
-Single Ladies (Put a Ring on It)|Beyoncé
-Yeah!|Usher
-Viva la Vida|Coldplay
-Since U Been Gone|Kelly Clarkson
-Complicated|Avril Lavigne
-Hung Up|Madonna
-Feel Good Inc.|Gorillaz
-Tu es foutu|In-Grid
-Sere nere|Tiziano Ferro
-Salirò|Daniele Silvestri`},
-  "sanremo": {n:"Sanremo", d:"Dal Festival, ieri e oggi", s:`Nel blu dipinto di blu|Domenico Modugno
-Ciao amore ciao|Luigi Tenco
-Perdere l'amore|Massimo Ranieri
-Si può dare di più|Gianni Morandi, Enrico Ruggeri, Umberto Tozzi
-Uomini soli|Pooh
-Vacanze romane|Matia Bazar
-Sarà perché ti amo|Ricchi e Poveri
-Felicità|Al Bano & Romina Power
-La solitudine|Laura Pausini
-Almeno tu nell'universo|Mia Martini
-Quello che le donne non dicono|Fiorella Mannoia
-La terra dei cachi|Elio e le Storie Tese
-Vita spericolata|Vasco Rossi
-Adesso tu|Eros Ramazzotti
-Chiamami ancora amore|Roberto Vecchioni
-L'essenziale|Marco Mengoni
-Due vite|Marco Mengoni
-Occidentali's Karma|Francesco Gabbani
-Grande amore|Il Volo
-Soldi|Mahmood
-Fai rumore|Diodato
-Zitti e buoni|Måneskin
-Musica leggerissima|Colapesce & Dimartino
-Brividi|Mahmood & Blanco
-Cenere|Lazza
-La noia|Angelina Mango
-Balorda nostalgia|Olly`},
-  "ita": {n:"Italiani", d:"Classici della musica italiana", s:`Albachiara|Vasco Rossi
-La donna cannone|Francesco De Gregori
-Azzurro|Adriano Celentano
-Il cielo in una stanza|Mina
-Caruso|Lucio Dalla
-Certe notti|Ligabue
-Sapore di sale|Gino Paoli
-L'ombelico del mondo|Jovanotti
-Generale|Francesco De Gregori
-Bocca di rosa|Fabrizio De André
-Il ragazzo della via Gluck|Adriano Celentano
-Nessuno mi può giudicare|Caterina Caselli
-Grande grande grande|Mina
-La cura|Franco Battiato
-Bella stronza|Marco Masini
-Non me lo so spiegare|Tiziano Ferro
-Mare mare|Luca Carboni
-Piccola stella senza cielo|Ligabue
-Bello e impossibile|Gianna Nannini
-Notte prima degli esami|Antonello Venditti
-Roma capoccia|Antonello Venditti
-4/3/1943|Lucio Dalla
-Il mio canto libero|Lucio Battisti
-La canzone del sole|Lucio Battisti
-Vivere|Vasco Rossi
-Una carezza in un pugno|Adriano Celentano`},
-  "rock": {n:"Rock", d:"Chitarre e riff leggendari", s:`Back in Black|AC/DC
-Smoke on the Water|Deep Purple
-(I Can't Get No) Satisfaction|The Rolling Stones
-Paranoid|Black Sabbath
-Enter Sandman|Metallica
-Thunderstruck|AC/DC
-Paint It Black|The Rolling Stones
-Born in the U.S.A.|Bruce Springsteen
-Should I Stay or Should I Go|The Clash
-Basket Case|Green Day
-Killing in the Name|Rage Against the Machine
-Welcome to the Jungle|Guns N' Roses
-Purple Haze|Jimi Hendrix
-Whole Lotta Love|Led Zeppelin
-Rock and Roll All Nite|KISS
-Come as You Are|Nirvana
-Black Hole Sun|Soundgarden
-Under the Bridge|Red Hot Chili Peppers
-Everlong|Foo Fighters
-Sunday Bloody Sunday|U2
-Born to Be Wild|Steppenwolf
-Another One Bites the Dust|Queen
-Layla|Derek & The Dominos
-Seven Nation Army|The White Stripes
-Bring Me to Life|Evanescence`},
-  "pop": {n:"Pop", d:"Le hit che conoscono tutti", s:`Shape of You|Ed Sheeran
-Blinding Lights|The Weeknd
-Uptown Funk|Mark Ronson
-Rolling in the Deep|Adele
-Bad Romance|Lady Gaga
-Shake It Off|Taylor Swift
-Happy|Pharrell Williams
-Levitating|Dua Lipa
-Thriller|Michael Jackson
-As It Was|Harry Styles
-Flowers|Miley Cyrus
-Someone Like You|Adele
-Firework|Katy Perry
-Diamonds|Rihanna
-Despacito|Luis Fonsi
-Get Lucky|Daft Punk
-Call Me Maybe|Carly Rae Jepsen
-Sorry|Justin Bieber
-bad guy|Billie Eilish
-Espresso|Sabrina Carpenter
-Watermelon Sugar|Harry Styles
-Halo|Beyoncé
-Roar|Katy Perry
-Counting Stars|OneRepublic
-Can't Stop the Feeling!|Justin Timberlake`},
-  "soul": {n:"R&B, Soul & Rap", d:"Black music dagli anni '60 a oggi", s:`Respect|Aretha Franklin
-What's Going On|Marvin Gaye
-Ain't No Mountain High Enough|Marvin Gaye & Tammi Terrell
-I Got You (I Feel Good)|James Brown
-Let's Stay Together|Al Green
-Stand by Me|Ben E. King
-My Girl|The Temptations
-(Sittin' On) The Dock of the Bay|Otis Redding
-Ain't No Sunshine|Bill Withers
-Ain't Nobody|Chaka Khan
-Rock with You|Michael Jackson
-Kiss|Prince & The Revolution
-I Wanna Dance with Somebody (Who Loves Me)|Whitney Houston
-No Diggity|Blackstreet
-Waterfalls|TLC
-Killing Me Softly with His Song|Fugees
-Doo Wop (That Thing)|Lauryn Hill
-California Love|2Pac
-Juicy|The Notorious B.I.G.
-Still D.R.E.|Dr. Dre
-Ms. Jackson|OutKast
-Say My Name|Destiny's Child
-Get Ur Freak On|Missy Elliott
-Fallin'|Alicia Keys
-Back to Black|Amy Winehouse
-Empire State of Mind|JAY-Z
-Gold Digger|Kanye West
-Hotline Bling|Drake
-HUMBLE.|Kendrick Lamar
-Redbone|Childish Gambino`},
-  "dance": {n:"Disco & Dance", d:"Dalla disco alla house", s:`Le Freak|Chic
-Daddy Cool|Boney M.
-Funkytown|Lipps Inc.
-I Feel Love|Donna Summer
-Gimme! Gimme! Gimme! (A Man After Midnight)|ABBA
-Rhythm Is a Dancer|Snap!
-What Is Love|Haddaway
-Blue (Da Ba Dee)|Eiffel 65
-Freed from Desire|Gala
-Around the World|Daft Punk
-One More Time|Daft Punk
-Sandstorm|Darude
-Titanium|David Guetta
-Levels|Avicii
-Wake Me Up|Avicii
-Don't Start Now|Dua Lipa
-Children|Robert Miles
-Better Off Alone|Alice Deejay
-Infinity 2008|Guru Josh Project
-The Rhythm of the Night|Corona
-Music Sounds Better with You|Stardust
-Lady (Hear Me Tonight)|Modjo
-September|Earth, Wind & Fire
-Gonna Make You Sweat (Everybody Dance Now)|C+C Music Factory`},
-};
-const themes = Object.fromEntries(Object.entries(T).map(([k,v])=>[k,{...v,songs:v.s.split('\n').map(l=>{const[t,a]=l.split('|');return{t:t.trim(),a:a.trim()}})}]));
-themes.mix={n:"Mix di tutto",d:"Tutti i temi insieme",songs:Object.values(themes).flatMap(x=>x.songs)};
+// Brani per tema: vedi songs.js
+const T = window.T;
+const parseSongs=v=>v.s.split('\n').filter(Boolean).map(l=>{const f=l.split('|').map(x=>x.trim());return v.film?{t:f[0],a:'',tr:f[1],ar:f[2],y:+f[3]||null}:{t:f[0],a:f[1]||'',y:+f[2]||null}});
+const themes = Object.fromEntries(Object.entries(T).map(([k,v])=>[k,{...v,songs:parseSongs(v)}]));
+themes.mix={n:"Mix di tutto",d:"Tutti i temi musicali insieme",songs:Object.values(themes).filter(x=>!x.film).flatMap(x=>x.songs)};
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -466,16 +204,17 @@ async function itunes(url){
 }
 const cache=new Map();
 async function resolve(song){
-  const key=song.t+'|'+song.a;
+  const qt=song.tr||song.t,qa=song.ar||song.a; // nei temi film si cerca il brano, non il film
+  const key=qt+'|'+qa;
   if(cache.has(key))return cache.get(key);
-  const firstArtist=norm(song.a.split(/,|&| e /)[0]);
-  const q=encodeURIComponent(song.t.replace(/[()]/g,'')+' '+song.a.split(/,/)[0]);
+  const firstArtist=norm(qa.split(/,|&| e /)[0]);
+  const q=encodeURIComponent(qt.replace(/[()]/g,'')+' '+qa.split(/,/)[0]);
   let best=null;
   for(const country of['IT','US']){
     try{
       const d=await itunes(`https://itunes.apple.com/search?term=${q}&entity=song&limit=15&country=${country}`);
       const rs=(d.results||[]).filter(r=>r.previewUrl);
-      const nt=norm(song.t);
+      const nt=norm(qt);
       const artOk=r=>{const ra=norm(r.artistName);return ra.includes(firstArtist)||firstArtist.includes(ra)};
       const titOk=r=>{const rt=norm(r.trackName);return rt===nt||rt.startsWith(nt)||nt.startsWith(rt)||rt.includes(nt)};
       best=rs.find(r=>artOk(r)&&titOk(r)&&!/live|karaoke|remaster(ed)? live|instrumental/i.test(r.trackName))||rs.find(r=>artOk(r)&&titOk(r))||null;
@@ -598,9 +337,9 @@ function answer(i){
   const r=G.cur.r,year=(r.releaseDate||'').slice(0,4);
   $('cover').src=(r.artworkUrl100||'').replace('100x100','600x600');$('cover').classList.add('on');
   $('result').innerHTML=`<h2>${ok?`Giusto! +${pts}`:i<0?'Tempo scaduto!':'Sbagliato!'}</h2>
-    <p>${esc(r.trackName)} — ${esc(r.artistName)}${year?' · '+year:''}${!ok||G.teams.length>1?` <span class="mute">(${esc(team.n)})</span>`:''}</p>
+    <p>${G.cur.song.tr?`<b>${esc(G.cur.song.t)}</b> · `:''}${esc(r.trackName)} — ${esc(r.artistName)}${G.cur.song.y||year?' · '+(G.cur.song.y||year):''}${!ok||G.teams.length>1?` <span class="mute">(${esc(team.n)})</span>`:''}</p>
     <p style="font-size:15px"><a href="${esc(r.trackViewUrl||'#')}" target="_blank" rel="noopener">Ascolta su Apple Music</a></p>`;
-  G.history.push({t:r.trackName,a:r.artistName,team:team.n,ok,pts});
+  G.history.push({t:G.cur.song.tr?G.cur.song.t:r.trackName,a:G.cur.song.tr?r.trackName+' — '+r.artistName:r.artistName,team:team.n,ok,pts});
   // lascia suonare il brano durante la rivelazione
   au.play().then(()=>$('disc').classList.add('spin')).catch(()=>{});
   $('replay').style.display='none';

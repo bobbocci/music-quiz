@@ -191,8 +191,9 @@ button:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
 <script>
 {
 // ---------- Temi ----------
-const themes=Object.fromEntries(Object.entries(window.T).map(([k,v])=>[k,{...v,songs:v.s.split('\n').filter(Boolean).map(l=>{const[t,a,y]=l.split('|');return{t:t.trim(),a:(a||'').trim(),y:+y||null}})}]));
-themes.mix={n:"Mix di tutto",d:"Tutti i temi insieme",songs:Object.values(themes).flatMap(x=>x.songs)};
+const parseSongs=v=>v.s.split('\n').filter(Boolean).map(l=>{const f=l.split('|').map(x=>x.trim());return v.film?{t:f[0],a:'',tr:f[1],ar:f[2],y:+f[3]||null}:{t:f[0],a:f[1]||'',y:+f[2]||null}});
+const themes=Object.fromEntries(Object.entries(window.T).map(([k,v])=>[k,{...v,songs:parseSongs(v)}]));
+themes.mix={n:"Mix di tutto",d:"Tutti i temi musicali insieme",songs:Object.values(themes).filter(x=>!x.film).flatMap(x=>x.songs)};
 const SHAPES=['▲','◆','●','■'];
 const ANSWER_WINDOW=20;
 const NOW_Y=new Date().getFullYear();
@@ -309,9 +310,10 @@ async function itunes(url){
 }
 const cache=new Map();
 async function resolve(song){
-  const key=song.t+'|'+song.a;if(cache.has(key))return cache.get(key);
-  const first=norm(song.a.split(/,|&| e /)[0]),nt=norm(song.t);
-  const q=encodeURIComponent(song.t.replace(/[()]/g,'')+' '+song.a.split(/,/)[0]);
+  const qt=song.tr||song.t,qa=song.ar||song.a; // nei temi film si cerca il brano, non il film
+  const key=qt+'|'+qa;if(cache.has(key))return cache.get(key);
+  const first=norm(qa.split(/,|&| e /)[0]),nt=norm(qt);
+  const q=encodeURIComponent(qt.replace(/[()]/g,'')+' '+qa.split(/,/)[0]);
   let best=null;
   for(const country of['IT','US']){
     try{
@@ -433,9 +435,10 @@ function reveal(){
   G.roundRank=[...players.values()].sort((a,b)=>(b.last.pts-a.last.pts)||((a.last.diff??999)-(b.last.diff??999))||((a.last.el??99)-(b.last.el??99)));
   const right=G.roundRank.filter(p=>p.last.ok);
   const sec=x=>x==null?'nessuna risposta':x.toFixed(1).replace('.',',')+' s';
-  $('result').innerHTML=`<h2>${esc(r.trackName)}</h2><p>${esc(r.artistName)} · ${Y?'<b>'+G.year+'</b>':(G.year||year)} · <a href="${esc(r.trackViewUrl||'#')}" target="_blank" rel="noopener">Ascolta su Apple Music</a></p>
+  const F=G.cur.song.tr;
+  $('result').innerHTML=`<h2>${esc(F?G.cur.song.t:r.trackName)}</h2><p>${F?esc(r.trackName)+' — ':''}${esc(r.artistName)} · ${Y?'<b>'+G.year+'</b>':(G.year||year)} · <a href="${esc(r.trackViewUrl||'#')}" target="_blank" rel="noopener">Ascolta su Apple Music</a></p>
     <div class="rr"><div class="rrh">Punti di questa canzone</div>${G.roundRank.map((p,i)=>`<div class="rrow${p.last.ok?'':' no'}"><span class="pos">${i+1}</span><span class="nm">${esc(p.name)}</span><span class="tm">${p.last.choice==null?'nessuna risposta':Y?`ha detto ${p.last.choice}${p.last.diff?` (${p.last.diff>0?'±'+p.last.diff:''})`:' — esatto!'}`:p.last.ok?sec(p.last.el):'sbagliata'}</span><span class="pt">${p.last.ok?'+'+p.last.pts:'0'}</span></div>`).join('')}</div>`;
-  G.history.push({t:r.trackName,a:r.artistName,y:G.year,right:right.map(p=>p.name)});
+  G.history.push({t:F?G.cur.song.t:r.trackName,a:F?r.trackName+' — '+r.artistName:r.artistName,y:G.year,right:right.map(p=>p.name)});
   au.play().then(()=>$('disc').classList.add('spin')).catch(()=>{});
   $('replay').style.display='none';$('skip').style.display='none';$('answered').textContent='';
   $('next').style.display='';$('next').textContent=G.round>=G.total?'Classifica finale →':'Prossima →';$('next').focus();

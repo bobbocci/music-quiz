@@ -1,4 +1,5 @@
-// Brani per tema: "Titolo|Artista|Anno originale", uno per riga
+// Brani per tema: "Titolo|Artista|Anno originale", uno per riga.
+// Nei temi con film:true il formato è "Film|Brano|Artista|Anno del film": si indovina il film.
 window.T = {
   "70": {n:"Anni '70", d:"Disco, rock e cantautori", s:`Bohemian Rhapsody|Queen|1975
 Hotel California|Eagles|1976
@@ -239,6 +240,49 @@ Gold Digger|Kanye West|2005
 Hotline Bling|Drake|2015
 HUMBLE.|Kendrick Lamar|2017
 Redbone|Childish Gambino|2016`},
+  "film": {n:"Film e colonne sonore", d:"Indovina il film dalla musica", film:true, s:`Titanic|My Heart Will Go On|Céline Dion|1997
+Il buono, il brutto, il cattivo|The Good, the Bad and the Ugly|Ennio Morricone|1966
+C'era una volta il West|Once Upon a Time in the West|Ennio Morricone|1968
+Nuovo Cinema Paradiso|Cinema Paradiso|Ennio Morricone|1988
+Il Padrino|Love Theme from The Godfather|Nino Rota|1972
+Guerre stellari|Star Wars (Main Title)|John Williams|1977
+Indiana Jones|Raiders March|John Williams|1981
+E.T. l'extra-terrestre|Flying Theme|John Williams|1982
+Jurassic Park|Theme from Jurassic Park|John Williams|1993
+Harry Potter|Hedwig's Theme|John Williams|2001
+Il gladiatore|Now We Are Free|Hans Zimmer|2000
+Pirati dei Caraibi|He's a Pirate|Klaus Badelt|2003
+Inception|Time|Hans Zimmer|2010
+Interstellar|Cornfield Chase|Hans Zimmer|2014
+Il re leone|Can You Feel the Love Tonight|Elton John|1994
+Rocky|Gonna Fly Now|Bill Conti|1976
+Top Gun|Danger Zone|Kenny Loggins|1986
+Dirty Dancing|(I've Had) The Time of My Life|Bill Medley & Jennifer Warnes|1987
+Ghostbusters|Ghostbusters|Ray Parker Jr.|1984
+Grease|You're the One That I Want|John Travolta & Olivia Newton-John|1978
+La febbre del sabato sera|Stayin' Alive|Bee Gees|1977
+Pulp Fiction|Misirlou|Dick Dale & His Del-Tones|1994
+Le iene|Stuck in the Middle with You|Stealers Wheel|1992
+Guardia del corpo|I Will Always Love You|Whitney Houston|1992
+Ritorno al futuro|The Power of Love|Huey Lewis & The News|1985
+Flashdance|Flashdance... What a Feeling|Irene Cara|1983
+Pretty Woman|Oh, Pretty Woman|Roy Orbison|1990
+Frozen|Let It Go|Idina Menzel|2013
+La La Land|City of Stars|Ryan Gosling|2016
+Il favoloso mondo di Amélie|Comptine d'un autre été, l'après-midi|Yann Tiersen|2001
+Skyfall|Skyfall|Adele|2012
+Trainspotting|Born Slippy .NUXX|Underworld|1996
+Kill Bill|Bang Bang (My Baby Shot Me Down)|Nancy Sinatra|2003
+Shrek|I'm a Believer|Smash Mouth|2001
+Ufficiale e gentiluomo|Up Where We Belong|Joe Cocker & Jennifer Warnes|1982
+Il tempo delle mele|Reality|Richard Sanderson|1980
+Armageddon|I Don't Want to Miss a Thing|Aerosmith|1998
+8 Mile|Lose Yourself|Eminem|2002
+La vita è bella|La vita è bella|Nicola Piovani|1997
+Il postino|Il postino|Luis Bacalov|1994
+Profondo rosso|Profondo rosso|Goblin|1975
+La Pantera Rosa|The Pink Panther Theme|Henry Mancini|1963
+Colazione da Tiffany|Moon River|Henry Mancini|1961`},
   "dance": {n:"Disco & Dance", d:"Dalla disco alla house", s:`Le Freak|Chic|1978
 Daddy Cool|Boney M.|1976
 Funkytown|Lipps Inc.|1980
