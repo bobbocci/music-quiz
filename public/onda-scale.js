@@ -48,6 +48,7 @@ film da vedere da soli|film da vedere in famiglia
 abilità inutile|superpotere
 facile da cucinare|difficilissimo da cucinare
 cosa che faccio sempre|cosa che non farei mai
+destra politica|sinistra politica
 peggior regalo|miglior regalo
 lavoro tranquillo|lavoro stressante
 lavoro pagato poco|lavoro pagato tanto
