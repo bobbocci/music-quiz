@@ -131,12 +131,16 @@ function onMsg(d){
   if(!d||typeof d!=='object')return;
   overlay(false);
   if(d.type==='welcome'){joined=true;$('me').textContent=d.name;$('joinBtn').disabled=false;show('s-main');if(!V)render0();return}
-  if(d.type==='view'){const same=V&&V.phase===d.phase&&V.turn===d.turn&&V.role===d.role;V=d;if(same&&d.phase==='guess')return;render()}
-  if(d.type==='pos'&&V&&V.phase==='guess'){V.pos=d.pos;const r=$('slider');if(r&&!dragging)r.value=d.pos;setNeedle(d.pos);const w=$('mover');if(w)w.textContent=`Ha mosso ${d.by}`}
+  if(d.type==='view'){
+    // durante il voto teniamo la posizione scelta sul telefono, non quella (più vecchia) della TV
+    if(d.phase==='guess'&&V&&V.phase==='guess'&&V.turn===d.turn&&localPos!=null&&!d.myLocked)d.myPos=localPos;
+    if(!(d.phase==='guess'&&V&&V.turn===d.turn&&V.phase==='guess'))localPos=null;
+    V=d;render();
+  }
 }
 function render0(){$('status').innerHTML='<h2>Ci sei!</h2><p class="mute">Aspetta che inizi la partita.</p>';$('body').innerHTML=''}
 
-let dragging=false,lastSend=0,pend=null;
+let lastSend=0,pend=null,localPos=null;
 function render(){
   const v=V;show('s-main');
   if(v.phase==='lobby')return render0();
@@ -151,8 +155,10 @@ function render(){
     }else{s=`${teamTag}<h2><em>${esc(v.psyName)}</em> sta pensando…</h2><p class="mute">Guarda la TV: tra poco arriva l'indizio.</p>`;b=scale+dialSvg(null,null)}
   }else if(v.phase==='guess'){
     if(v.role==='guess'){
-      s=`${teamTag}<h2>«${esc(v.clue)}»</h2><p class="mute">Spostate la lancetta: la vedete sulla TV. Il sensitivo non può parlare!</p>`;
-      b=`${scale}${dialSvg(v.pos,null)}<input type="range" id="slider" min="0" max="100" step="0.5" value="${v.pos}" aria-label="Posizione della lancetta"><p class="mute" id="mover" style="text-align:center;margin:0"></p><button class="primary" id="lock">Confermiamo qui</button>`;
+      const pos=v.myPos??50;
+      s=`${teamTag}<h2>«${esc(v.clue)}»</h2><p class="mute">${v.myLocked?'<b style="color:var(--ink)">✓ Voto registrato.</b> Puoi cambiarlo finché non hanno votato tutti.':'Metti la <b style="color:'+(v.color||'#fff')+'">tua</b> lancetta e conferma. Conta la media di tutti.'}</p>`;
+      b=`${scale}${dialSvg(pos,null)}<input type="range" id="slider" min="0" max="100" step="0.5" value="${pos}" ${v.myLocked?'disabled':''} aria-label="La tua posizione">`+
+        (v.myLocked?`<button class="second" id="unlock">Cambia il mio voto</button>`:`<button class="primary" id="lock">Conferma il mio voto</button>`);
     }else if(v.role==='psy'){s=`<h2>Ora stai <em>zitto</em>!</h2><p class="mute">Niente commenti, niente facce. Gli altri stanno decidendo.</p>`;b=scale+dialSvg(v.pos,v.target)}
     else{s=`${teamTag}<h2>Tocca agli avversari</h2><p class="mute">Ascolta bene: tra poco dovrai scommettere.</p>`;b=scale}
   }else if(v.phase==='bet'){
@@ -163,7 +169,7 @@ function render(){
   }else if(v.phase==='reveal'||v.phase==='over'){
     const sc=v.mode==='coop'?`Punteggio di squadra: <b>${v.score}</b>`:`Azzurri <b>${v.score.A}</b> · Fucsia <b>${v.score.B}</b>`;
     s=`<h2>${esc(v.result)}</h2><p>${v.pts?'+'+v.pts+' punti':'0 punti'}</p><p class="mute">${sc}</p>`;
-    b=scale+dialSvg(v.pos,v.target)+(v.phase==='over'?'<p class="mute" style="text-align:center">Partita finita: guarda la TV!</p>':'');
+    b=scale+dialSvg(v.pos,v.target)+(v.myPos!=null?`<p class="mute" style="text-align:center;margin:0">Lancetta bianca = media del gruppo · tu avevi messo ${Math.abs(v.myPos-v.target)<=4?'<b style="color:var(--ink)">proprio al centro!</b>':Math.abs(v.myPos-v.target)<=11?'molto vicino':Math.abs(v.myPos-v.target)<=18?'abbastanza vicino':'lontano'}</p>`:'')+(v.phase==='over'?'<p class="mute" style="text-align:center">Partita finita: guarda la TV!</p>':'');
   }
   st.innerHTML=s;bd.innerHTML=b;
   const on=(id,ev,f)=>{const e=$(id);if(e)e.addEventListener(ev,f)};
@@ -171,12 +177,12 @@ function render(){
   on('clue','keydown',e=>{if(e.key==='Enter')$('sendClue').click()});
   on('skip','click',()=>{send({type:'skip'})});
   on('slider','input',e=>{
-    const p=+e.target.value;setNeedle(p);pend=p;
+    const p=+e.target.value;setNeedle(p);pend=p;localPos=p;
     const now=Date.now();if(now-lastSend>70){send({type:'move',pos:p});lastSend=now;pend=null}
     else setTimeout(()=>{if(pend!=null){send({type:'move',pos:pend});pend=null;lastSend=Date.now()}},80);
   });
-  on('slider','pointerdown',()=>dragging=true);on('slider','pointerup',()=>dragging=false);on('slider','touchend',()=>dragging=false);
-  on('lock','click',()=>{if(navigator.vibrate)navigator.vibrate(25);send({type:'lock'})});
+  on('lock','click',()=>{if(navigator.vibrate)navigator.vibrate(25);const b=$('lock');const p=+$('slider').value;if(send({type:'lock',pos:p})){b.disabled=true;b.textContent='Invio…'}});
+  on('unlock','click',()=>{send({type:'unlock'})});
   bd.querySelectorAll('[data-s]').forEach(x=>x.addEventListener('click',()=>{if(navigator.vibrate)navigator.vibrate(20);if(send({type:'bet',side:x.dataset.s})){bd.querySelectorAll('[data-s]').forEach(y=>y.classList.toggle('sel',y===x))}}));
   const c=$('clue');if(c)setTimeout(()=>c.focus(),150);
 }

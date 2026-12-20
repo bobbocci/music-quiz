@@ -67,7 +67,7 @@ a.ghost{color:inherit;text-decoration:none;border-radius:18px;display:inline-blo
       <ol class="rules">
         <li>A turno uno di voi è il <b>sensitivo</b>: vede sul telefono dove sta il bersaglio nascosto sulla scala.</li>
         <li>Dà <b>un indizio</b>: una cosa che secondo lui sta proprio lì. Non una direzione! Poi resta zitto.</li>
-        <li>Gli altri discutono e spostano la lancetta dal telefono. Più è vicina al bersaglio, più punti: 4, 3 o 2.</li>
+        <li>Gli altri discutono e ognuno mette la sua lancetta dal telefono: conta la media. Più è vicina al bersaglio, più punti: 4, 3 o 2.</li>
       </ol>
       <div class="lbl">Modalità</div>
       <div class="row" id="modes"></div>
@@ -162,7 +162,8 @@ let used=store.get('onda-used',[]);
 const CX=100,CY=100,R=92;
 const pt=(p,r)=>{const t=Math.PI*(1-p/100);return[CX+r*Math.cos(t),CY-r*Math.sin(t)]};
 const wedge=(a,b,fill,r=R)=>{a=Math.max(0,a);b=Math.min(100,b);if(b<=a)return'';const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return`<path d="M${CX},${CY} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 0 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${fill}"/>`};
-function drawDial(pos,target,showTarget){
+const PAL=['#4cc9f0','#f72585','#b5e48c','#ffd166','#c77dff','#80ffdb','#ff8fab','#f9844a','#90e0ef','#e9c46a','#a0c4ff','#caffbf'];
+function drawDial(pos,target,showTarget,marks=[]){
   let s=wedge(0,100,'#0c1124')+wedge(0,100,'#ffffff08',R-1);
   if(showTarget&&target!=null){
     const z=[[18,'var(--z2)'],[11,'var(--z3)'],[4,'var(--z4)']];
@@ -170,6 +171,9 @@ function drawDial(pos,target,showTarget){
     for(const[w,p]of[[14.5,2],[7.5,3],[0,4]]){for(const sg of w?[-1,1]:[0]){const pp=target+sg*w;if(pp<2||pp>98)continue;const[x,y]=pt(pp,R-10);s+=`<text x="${x}" y="${y}" font-size="7" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="#1b1206">${p}</text>`}}
   }
   for(let i=0;i<=20;i++){const[x1,y1]=pt(i*5,R),[x2,y2]=pt(i*5,R-(i%10?3:6));s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff55" stroke-width=".6"/>`}
+  // lancette dei singoli giocatori (sottili, colorate)
+  for(const m of marks){const[x,y]=pt(m.pos,R-14);s+=`<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="${m.color}" stroke-width="${m.locked?1.4:.9}" stroke-dasharray="${m.locked?'':'2 2'}" opacity=".9"/><circle cx="${x}" cy="${y}" r="${m.locked?3.4:2.6}" fill="${m.color}" stroke="#0c1124" stroke-width=".8"/>`}
+  // lancetta principale = media dei voti
   if(pos!=null){const[x,y]=pt(pos,R-4);s+=`<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="#f6f1e7" stroke-width="2.6" stroke-linecap="round"/>`}
   s+=`<circle cx="${CX}" cy="${CY}" r="7" fill="var(--acc)"/>`;
   $('dial').innerHTML=s;
@@ -215,6 +219,7 @@ function onMsg(conn,d){
     const name=String(d.name||'').replace(/\s+/g,' ').trim().slice(0,16)||'Giocatore';
     if(!p){p={id:d.id,name};players.set(d.id,p);if(G&&G.mode==='teams')p.team=smallerTeam()}
     p.name=name;p.conn=conn;p.online=true;
+    if(G&&!G.colors[p.id])G.colors[p.id]=PAL[Object.keys(G.colors).length%PAL.length];
     send(p,{type:'welcome',name:p.name});sync(p);renderPlayers();return;
   }
   if(!p||!G)return;
@@ -222,11 +227,14 @@ function onMsg(conn,d){
     const t=String(d.text||'').replace(/\s+/g,' ').trim().slice(0,60);if(!t)return;
     G.clue=t;G.phase='guess';render();syncAll();
   }else if(d.type==='skip'&&G.phase==='clue'&&p.id===G.psy&&!G.skipped){G.skipped=true;newScale();render();syncAll()}
-  else if(d.type==='move'&&G.phase==='guess'&&isGuesser(p)){
+  else if((d.type==='move'||d.type==='lock')&&G.phase==='guess'&&isGuesser(p)){
     const v=Math.max(0,Math.min(100,+d.pos));if(!isFinite(v))return;
-    G.pos=v;G.mover=p.name;drawDial(G.pos,null,false);$('msg').innerHTML=`Muove <b>${esc(p.name)}</b> · discutete e confermate quando siete d'accordo`;
-    for(const q of players.values())if(q!==p&&isGuesser(q))send(q,{type:'pos',pos:v,by:p.name});
-  }else if(d.type==='lock'&&G.phase==='guess'&&isGuesser(p))lockGuess();
+    const g=G.guesses[p.id]||(G.guesses[p.id]={});
+    if(g.locked&&d.type==='move')return;
+    g.pos=v;
+    if(d.type==='lock'){g.locked=true;sync(p);render();if(guessers().every(q=>G.guesses[q.id]?.locked))setTimeout(()=>{if(G.phase==='guess')closeGuess()},700)}
+    else drawLive();
+  }else if(d.type==='unlock'&&G.phase==='guess'&&G.guesses[p.id]){G.guesses[p.id].locked=false;sync(p);render()}
   else if(d.type==='bet'&&G.phase==='bet'&&isBettor(p)&&(d.side==='L'||d.side==='R')){
     G.bets[p.id]=d.side;sync(p);renderPlayers();render();
     if(online().filter(isBettor).every(q=>G.bets[q.id]))setTimeout(()=>{if(G.phase==='bet')reveal()},600);
@@ -237,9 +245,9 @@ function view(p){
   if(!G){v.phase='lobby';return v}
   Object.assign(v,{phase:G.phase,mode:G.mode,turn:G.turn,scale:G.scale,clue:G.clue,psyName:psychic()?.name,isPsy:p.id===G.psy,team:p.team||null,active:G.active,pos:G.pos});
   if(G.phase==='clue'&&p.id===G.psy){v.target=G.target;v.canSkip=!G.skipped}
-  if(G.phase==='guess')v.role=p.id===G.psy?'psy':isGuesser(p)?'guess':'watch';
+  if(G.phase==='guess'){v.role=p.id===G.psy?'psy':isGuesser(p)?'guess':'watch';const g=G.guesses[p.id];v.myPos=g?.pos??50;v.myLocked=!!g?.locked;v.color=G.colors[p.id]}
   if(G.phase==='bet'){v.role=isBettor(p)?'bet':'watch';v.myBet=G.bets[p.id]||null}
-  if(G.phase==='reveal'||G.phase==='over'){v.target=G.target;v.pts=G.lastPts;v.betOk=G.lastBetOk;v.score=G.score;v.result=G.resultText}
+  if(G.phase==='reveal'||G.phase==='over'){v.myPos=G.guesses[p.id]?.pos??null;v.target=G.target;v.pts=G.lastPts;v.betOk=G.lastBetOk;v.score=G.score;v.result=G.resultText}
   return v;
 }
 const sync=p=>send(p,view(p));
@@ -270,11 +278,12 @@ function startGame(){
   const ps=shuffle(online());
   G={mode:cfg.mode,turn:0,turns:cfg.turns,goal:10,order:ps.map(p=>p.id),idx:{A:0,B:0},score:cfg.mode==='coop'?0:{A:0,B:0},history:[]};
   if(G.mode==='teams')ps.forEach((p,i)=>p.team=i%2?'B':'A');else for(const p of players.values())p.team=null;
-  G.active='B';
+  G.active='B';G.colors={};
+  [...players.values()].forEach((p,i)=>G.colors[p.id]=PAL[i%PAL.length]);
   show('game');nextTurn();
 }
 function nextTurn(){
-  G.turn++;G.phase='clue';G.clue='';G.pos=50;G.bets={};G.skipped=false;G.lastPts=null;G.lastBetOk=null;G.resultText='';
+  G.turn++;G.phase='clue';G.clue='';G.pos=50;G.guesses={};G.closest=null;G.bets={};G.skipped=false;G.lastPts=null;G.lastBetOk=null;G.resultText='';
   if(G.mode==='coop'){
     const ids=G.order.filter(id=>players.get(id)?.online);
     for(const p of online())if(!G.order.includes(p.id))G.order.push(p.id),ids.push(p.id);
@@ -285,6 +294,23 @@ function nextTurn(){
     G.psy=team[G.idx[G.active]++%team.length].id;
   }
   newScale();render();syncAll();renderPlayers();
+}
+const guessers=()=>online().filter(isGuesser);
+function marks(){return Object.entries(G.guesses).filter(([id,g])=>g.pos!=null&&players.get(id)).map(([id,g])=>({pos:g.pos,locked:g.locked,color:G.colors[id]||'#fff',name:players.get(id).name}))}
+function avg(){const m=marks();return m.length?m.reduce((a,b)=>a+b.pos,0)/m.length:50}
+let liveT=null;
+function drawLive(){if(liveT)return;liveT=setTimeout(()=>{liveT=null;if(G&&G.phase==='guess'){drawDial(avg(),null,false,marks());voteLine()}},60)}
+function voteLine(){
+  const gs=guessers(),n=gs.filter(q=>G.guesses[q.id]?.locked).length;
+  $('msg').innerHTML=`Hanno votato <b>${n}</b> su ${gs.length} · `+gs.map(q=>`<span style="color:${G.colors[q.id]};font-weight:800">${esc(q.name)}${G.guesses[q.id]?.locked?' ✓':''}</span>`).join(' · ');
+}
+function closeGuess(){
+  if(G.phase!=='guess')return;
+  G.pos=avg();
+  // il più vicino al bersaglio (solo per divertimento)
+  const m=Object.entries(G.guesses).filter(([,g])=>g.pos!=null).map(([id,g])=>({id,d:Math.abs(g.pos-G.target)})).sort((a,b)=>a.d-b.d);
+  G.closest=m.length>1?players.get(m[0].id)?.name:null;
+  lockGuess();
 }
 function lockGuess(){
   if(G.phase!=='guess')return;
@@ -328,19 +354,19 @@ function render(){
   }else if(G.phase==='guess'){
     $('who').innerHTML=`Indizio di <b>${esc(psy?.name)}</b>`;
     $('clue').textContent=`«${G.clue}»`;$('clue').className='clue';
-    drawDial(G.pos,null,false);
-    msg=`${G.mode==='teams'?'La squadra '+(G.active==='A'?'azzurra':'fucsia'):'Tutti tranne il sensitivo'}: spostate la lancetta dal telefono. ${esc(psy?.name)} non può parlare!`;
-    c=`<button class="primary" id="bLock">Confermiamo qui</button>`;
+    drawDial(avg(),null,false,marks());
+    c=`<span class="mute" style="align-self:center">${G.mode==='teams'?'Squadra '+(G.active==='A'?'azzurra':'fucsia'):'Tutti tranne il sensitivo'}: ognuno vota dal telefono, conta la media · ${esc(psy?.name)} zitto!</span><button class="primary" id="bLock">Chiudi il voto</button>`;
+    $('ctl').innerHTML=c;$('bLock').onclick=closeGuess;voteLine();return;
   }else if(G.phase==='bet'){
     const n=online().filter(isBettor).length,v=Object.keys(G.bets).length;
-    drawDial(G.pos,null,false);
+    drawDial(G.pos,null,false,marks());
     msg=`Squadra ${G.active==='A'?'fucsia':'azzurra'}: il bersaglio è più a <b>sinistra</b> o più a <b>destra</b> della lancetta? Votate dal telefono (${v} su ${n}).`;
     c=`<button class="primary" id="bReveal">Rivela</button>`;
   }else if(G.phase==='reveal'||G.phase==='over'){
     $('who').innerHTML=`Indizio di <b>${esc(psy?.name)}</b>`;
     $('clue').textContent=`«${G.clue}»`;$('clue').className='clue';
-    drawDial(G.pos,G.target,true);
-    msg=`<b>${G.resultText}</b> · ${G.lastPts?'+'+G.lastPts+' punti':'0 punti'}`;
+    drawDial(G.pos,G.target,true,marks());
+    msg=`<b>${G.resultText}</b> · ${G.lastPts?'+'+G.lastPts+' punti':'0 punti'}${G.closest?` · il più in sintonia: <b>${esc(G.closest)}</b>`:''}`;
     if(G.mode==='teams'&&G.betSide)msg+=` · la scommessa degli avversari è ${G.lastBetOk?(G.lastPts<4?'giusta: +1':'giusta, ma il centro annulla il punto'):'sbagliata'}`;
     if(G.phase==='over'){
       if(G.mode==='coop'){const avg=G.score/G.turns,lvl=avg>=3?'Siete telepatici!':avg>=2.2?'Ottima sintonia':avg>=1.4?'Vi capite, abbastanza…':'Siete su frequenze diverse!';
@@ -352,7 +378,7 @@ function render(){
   $('msg').innerHTML=msg;ctl.innerHTML=c;
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
   on('bSkip',()=>{G.turn--;if(G.mode==='teams')G.active=G.active==='A'?'B':'A';nextTurn()});
-  on('bLock',lockGuess);on('bReveal',reveal);
+  on('bLock',closeGuess);on('bReveal',reveal);
   on('bNext',()=>G.final?finish():nextTurn());
   on('bAgain',startGame);on('bHome',()=>$('quit').onclick());
 }
