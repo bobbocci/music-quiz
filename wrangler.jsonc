@@ -1,8 +1,14 @@
 {
-  // Sito statico servito da Cloudflare Workers (static assets)
+  // Sito statico (public/) + ripetitore WebSocket per collegare telefoni e TV (src/worker.js)
   "name": "music-quiz",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
 }

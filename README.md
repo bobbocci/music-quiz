@@ -17,7 +17,7 @@ I file del sito sono nella cartella `public/`.
 
 ## Pubblicazione
 
-Cloudflare Workers collegato al repository GitHub: a ogni push su `main` esegue `npx wrangler deploy`, che pubblica la cartella `public/` secondo `wrangler.jsonc`. (In alternativa, con Cloudflare Pages: build command vuoto, output directory `public`.)
+Cloudflare Workers collegato al repository GitHub: a ogni push su `main` esegue `npx wrangler deploy`, che pubblica la cartella `public/` e il Worker `src/worker.js` secondo `wrangler.jsonc`.
 
 ## Come si gioca
 
@@ -29,5 +29,5 @@ Cloudflare Workers collegato al repository GitHub: a ogni push su `main` esegue 
 ## Note
 
 - Audio e copertine arrivano dalle anteprime di 30 secondi di iTunes (limite di circa 20 richieste al minuto; il gioco ne fa 1–2 per domanda).
-- Il collegamento tra telefoni e TV usa il servizio pubblico gratuito di PeerJS. Funziona meglio con tutti sullo stesso Wi-Fi.
+- Collegamento tra telefoni e TV: prima il ripetitore WebSocket del Worker (`src/worker.js` + `public/net.js`, una "stanza" Durable Object per partita), poi, se non funziona, il collegamento diretto con PeerJS. La TV apre la stanza su entrambi.
 - Uso privato: non diffondere il link.

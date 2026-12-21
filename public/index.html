@@ -186,6 +186,7 @@ button:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
 
 <div class="wifi" id="wifi" role="dialog" aria-label="QR code del Wi-Fi"><div><h2>Collegati al Wi-Fi</h2><img src="wifi-qr.png" alt="QR code per collegarsi al Wi-Fi"><p class="mute">Inquadralo con la fotocamera, poi inquadra il QR del gioco · tocca o premi Esc per chiudere</p></div></div>
 <script src="vendor/peerjs.min.js"></script>
+<script src="net.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="songs.js"></script>
 <script>
@@ -234,27 +235,27 @@ $('fsBtn').onclick=()=>{const p=document.fullscreenElement?document.exitFullscre
 let peer=null,code='';
 const players=new Map(); // id -> {id,name,score,conn,online,ans,at,last}
 function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+let relayH=null;const NET={relay:'',peer:''};
+function showRoom(){const url=new URL('play.html?r='+code,location.href).href;$('code').textContent=code;$('code2').textContent=code;$('url').textContent=url;$('qr').innerHTML=qrSvg(url);$('qr2').innerHTML=qrSvg(url);}
+function netMsg(){$('net').textContent=NET.relay==='open'||NET.peer==='open'?'Stanza aperta: inquadrate il QR. Meglio se siete tutti sullo stesso Wi-Fi.':(NET.relay==='closed'||NET.relay==='unavailable')&&NET.peer==='err'?'Problema di rete: riprovo…':'Apro la stanza…'}
+function attach(conn){
+  conn.on('data',d=>onMsg(conn,d));
+  conn.on('close',()=>{for(const p of players.values())if(p.conn===conn)p.online=false;renderPlayers()});
+  conn.on('error',()=>{});
+}
+// la stanza si apre su due canali: il ripetitore su Cloudflare (net.js) e PeerJS
 function openRoom(){
   const L='ABCDEFGHJKMNPQRSTUVWXYZ';
   code=Array.from({length:4},()=>L[Math.random()*L.length|0]).join('');
-  peer=new Peer('primenote-'+code.toLowerCase(),{debug:0});
-  peer.on('open',()=>{
-    const url=new URL('play.html?r='+code,location.href).href;
-    $('code').textContent=code;$('code2').textContent=code;$('url').textContent=url;
-    $('qr').innerHTML=qrSvg(url);$('qr2').innerHTML=qrSvg(url);
-    $('net').textContent='Stanza aperta. Collegati allo stesso Wi-Fi per una connessione migliore.';
-  });
-  peer.on('error',e=>{
-    if(e.type==='unavailable-id'){peer.destroy();return openRoom()}
-    if(e.type==='peer-unavailable')return;
-    $('net').textContent='Problema di rete ('+e.type+'): riprovo…';
-  });
-  peer.on('disconnected',()=>{$('net').textContent='Connessione al servizio persa, riprovo…';setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch{}},1500)});
-  peer.on('connection',conn=>{
-    conn.on('data',d=>onMsg(conn,d));
-    conn.on('close',()=>{for(const p of players.values())if(p.conn===conn){p.online=false}renderPlayers()});
-    conn.on('error',()=>{});
-  });
+  NET.relay=NET.peer='';showRoom();netMsg();
+  relayH&&relayH.stop();
+  relayH=Relay.host('primenote-'+code.toLowerCase(),attach,st=>{if(st==='taken')return openRoom();NET.relay=st;netMsg()});
+  try{peer&&peer.destroy()}catch{}
+  const pr=new Peer('primenote-'+code.toLowerCase(),{debug:0});peer=pr;
+  pr.on('open',()=>{NET.peer='open';netMsg()});
+  pr.on('error',e=>{if(pr!==peer)return;if(e.type==='unavailable-id')return openRoom();if(e.type!=='peer-unavailable'){NET.peer='err';netMsg()}});
+  pr.on('disconnected',()=>setTimeout(()=>{if(pr===peer&&!pr.destroyed&&pr.disconnected)try{pr.reconnect()}catch{}},1500));
+  pr.on('connection',attach);
 }
 const send=(p,m)=>{try{if(p.conn&&p.conn.open)p.conn.send(m)}catch{}};
 const online=()=>[...players.values()].filter(p=>p.online);

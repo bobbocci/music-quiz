@@ -61,6 +61,7 @@ input[type=range]{width:100%;height:56px;accent-color:var(--acc);margin:0}
       <div style="height:20px"></div>
       <button class="primary" id="joinBtn">Entra</button>
       <p class="mute" id="joinMsg" style="text-align:center"></p>
+      <p class="mute" id="inApp" style="text-align:center;display:none;color:#ffd166">Sei dentro un'app: se non riesci a entrare, apri questa pagina in Safari o Chrome.</p>
     </form>
   </section>
 
@@ -72,6 +73,7 @@ input[type=range]{width:100%;height:56px;accent-color:var(--acc);margin:0}
 <div class="overlay" id="overlay"><div><span class="dot"></span><h2 style="margin:14px 0 8px">Riconnessione…</h2><p class="mute">Tieni lo schermo acceso.</p></div></div>
 
 <script src="vendor/peerjs.min.js"></script>
+<script src="net.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -79,6 +81,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let myId=store.get('pn-id','');if(!myId){myId=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('pn-id',myId)}
 const params=new URLSearchParams(location.search);
+if(window.Relay&&Relay.inApp)document.getElementById('inApp').style.display='';
 $('code').value=(params.get('r')||'').toUpperCase().slice(0,4);
 $('name').value=store.get('pn-name','');
 let peer=null,conn=null,code='',name='',joined=false,retryT=null,V=null;
@@ -103,27 +106,61 @@ $('joinForm').addEventListener('submit',e=>{
   if(!/^[A-Z]{4}$/.test(code)){$('joinMsg').textContent='Il codice è di 4 lettere, lo vedi sulla TV.';return}
   if(!name){$('joinMsg').textContent='Scrivi il tuo nome.';return}
   store.set('pn-name',name);$('joinMsg').textContent='Mi collego…';$('joinBtn').disabled=true;
-  keepAwake();connect();
+  trying=true;noHost=false;via='relay';clearTimeout(joinT);joinT=setTimeout(joinTimeout,15000);keepAwake();connect();
 });
+const ROOM='onda-';
+let via='relay',joinT=null,trying=false,noHost=false;
 function connect(){
   clearTimeout(retryT);
+  if(!joined&&!trying)return; // tentativo d'ingresso già concluso (errore mostrato)
+  if(Relay.ok&&via==='relay')return openRelay();
+  // alternativa: collegamento diretto con PeerJS
+  if(!joined)$('joinMsg').textContent='Provo un collegamento alternativo…';
   if(!peer||peer.destroyed){
     peer=new Peer({debug:0});
-    peer.on('open',openConn);
-    peer.on('error',e=>{if(e.type==='peer-unavailable'&&!joined){$('joinMsg').textContent='Stanza non trovata: controlla il codice sulla TV.';$('joinBtn').disabled=false;return}if(joined)overlay(true);retry()});
+    peer.on('open',openPeer);
+    peer.on('error',e=>{
+      if(!joined&&(e.type==='peer-unavailable'||noHost))return notFound();
+      if(joined)overlay(true);
+      if(Relay.ok)via='relay';
+      retry();
+    });
     peer.on('disconnected',()=>setTimeout(()=>{if(peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch{}},1000));
-  }else if(peer.open)openConn();
+  }else if(peer.open)openPeer();
   else{try{peer.reconnect()}catch{}retry()}
 }
-function retry(){clearTimeout(retryT);retryT=setTimeout(()=>{if(!conn||!conn.open)connect()},2500)}
-function openConn(){
-  try{conn&&conn.close()}catch{}
-  const c=peer.connect('onda-'+code.toLowerCase(),{reliable:true});conn=c;
-  const to=setTimeout(()=>{if(!c.open){try{c.close()}catch{}retry()}},8000);
-  c.on('open',()=>{clearTimeout(to);c.send({type:'join',id:myId,name})});
+function retry(){clearTimeout(retryT);retryT=setTimeout(()=>{if(!conn||!conn.open)connect()},2000)}
+function wire(c,to){
+  conn=c;
+  c.on('open',()=>{clearTimeout(to);clearTimeout(joinT);trying=false;noHost=false;c.send({type:'join',id:myId,name})});
   c.on('data',onMsg);
   c.on('close',()=>{if(conn===c&&joined){overlay(true);retry()}});
-  c.on('error',()=>{if(conn===c)retry()});
+}
+function openRelay(){
+  try{conn&&conn.close()}catch{}
+  const c=Relay.connect(ROOM+code.toLowerCase(),myId+'-'+Math.random().toString(36).slice(2,6));
+  const to=setTimeout(()=>{if(!c.open){c.close();via='peer';retry()}},6000);
+  wire(c,to);
+  c.on('error',e=>{
+    clearTimeout(to);if(conn!==c)return;
+    via='peer';
+    if(e.type==='peer-unavailable'&&!joined){noHost=true;return connect()} // la TV potrebbe essere solo su PeerJS
+    retry();
+  });
+}
+function openPeer(){
+  try{conn&&conn.close()}catch{}
+  const c=peer.connect(ROOM+code.toLowerCase(),{reliable:true});
+  const to=setTimeout(()=>{if(!c.open){try{c.close()}catch{}if(Relay.ok)via='relay';retry()}},8000);
+  wire(c,to);
+  c.on('error',()=>{if(conn===c){if(Relay.ok)via='relay';retry()}});
+}
+function notFound(){trying=false;clearTimeout(joinT);clearTimeout(retryT);via='relay';try{conn&&conn.close()}catch{}$('joinMsg').textContent='Stanza non trovata: controlla il codice sulla TV.';$('joinBtn').disabled=false}
+function joinTimeout(){
+  if(joined)return;
+  trying=false;clearTimeout(retryT);try{conn&&conn.close()}catch{}via='relay';
+  $('joinMsg').innerHTML='Non riesco a collegarmi alla TV.<br>Controlla il codice, collegati al Wi-Fi di casa'+(Relay.inApp?' e <b>apri la pagina in Safari o Chrome</b> (ora sei dentro un\'app)':' e usa Safari o Chrome')+', poi tocca di nuovo Entra.';
+  $('joinBtn').disabled=false;
 }
 function send(m){m.id=myId;try{if(conn&&conn.open){conn.send(m);return true}}catch{}overlay(true);retry();return false}
 
