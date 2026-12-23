@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070304">
+<meta name="robots" content="noindex">
+<title>Quiz z Hawkins · Graj</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=VT323&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070304;--ink:#f4e9e4;--mute:#a8938f;--red:#ff2b2b;--red2:#b30f14;--card:#160a0c;--b0:#ff3b3b;--b1:#3d8bff;--b2:#ffd23d;--b3:#33d17a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(700px 400px at 50% -10%,#3a0a0e 0,transparent 65%),var(--bg);color:var(--ink);font:17px/1.4 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000001f 2px 4px)}
+h1,h2{font-family:Righteous,Inter,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.neon{color:#ffd9d6;text-shadow:0 0 4px #ff5a5a,0 0 14px var(--red),0 0 30px var(--red2)}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:16px;cursor:pointer}
+.app{min-height:100%;display:flex;flex-direction:column;padding:16px;max-width:560px;margin:0 auto}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 14px;font-family:VT323,monospace;font-size:22px;color:#ff8a80}
+.screen{display:none;flex:1;flex-direction:column;gap:14px}.screen.on{display:flex}
+.center{justify-content:center;text-align:center}
+.big{font-size:clamp(34px,10vw,48px)}
+.mute{color:var(--mute)}
+input{width:100%;font-size:20px;padding:16px;border-radius:14px;border:2px solid #ff2b2b44;background:#ffffff0a;user-select:text;-webkit-user-select:text}
+input:focus{outline:none;border-color:var(--red);box-shadow:0 0 14px #ff2b2b66}
+.primary{background:var(--red);color:#fff;font-weight:800;padding:18px;font-size:22px;width:100%;box-shadow:0 0 22px #ff2b2b77}
+.primary:disabled{opacity:.4;box-shadow:none}
+label{font-family:VT323,monospace;font-size:22px;color:#ff8a80;display:block;margin:18px 0 6px;text-align:left}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px}
+.grid.two{grid-template-columns:1fr}
+.ans{text-align:left;padding:14px 10px 14px 52px;position:relative;background:var(--card);border:3px solid var(--c);min-height:120px;display:flex;align-items:center;transition:transform .1s,opacity .2s}
+.ans:active{transform:scale(.97)}
+.ans .k{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c)}
+.ans b{font-size:clamp(15px,4.4vw,21px);line-height:1.2;overflow-wrap:anywhere;hyphens:auto}
+.c0{--c:var(--b0)}.c1{--c:var(--b1)}.c2{--c:var(--b2)}.c3{--c:var(--b3)}
+.grid.locked .ans{opacity:.25}.grid.locked .ans.pick{opacity:1;background:var(--c);color:#0b0506}
+.grid.locked .ans.pick .k{background:#0b0506;box-shadow:none}
+.qhead{display:flex;justify-content:space-between;gap:10px;font-family:VT323,monospace;font-size:20px;color:var(--mute);white-space:nowrap}
+.qtext{font-weight:800;font-size:clamp(18px,5vw,22px);line-height:1.25}
+.badge{font-size:72px;line-height:1}
+.score{font-family:Righteous;font-size:clamp(46px,14vw,72px)}
+.overlay{position:fixed;inset:0;background:#070304ee;display:none;place-items:center;text-align:center;padding:30px;z-index:9}
+.overlay.on{display:grid}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red);display:inline-block;animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.2}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar"><span>QUIZ Z HAWKINS</span><span id="me"></span></div>
+
+  <section id="s-join" class="screen on center">
+    <h1 class="big neon">Wejdź do gry</h1>
+    <form id="joinForm" style="text-align:left">
+      <label for="code">&gt; KOD POKOJU</label>
+      <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="np. KQMT" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800">
+      <label for="name">&gt; TWOJE IMIĘ</label>
+      <input id="name" maxlength="16" autocomplete="nickname" placeholder="Jak cię widać na telewizorze">
+      <div style="height:20px"></div>
+      <button class="primary" id="joinBtn">Wejdź</button>
+      <p class="mute" id="joinMsg" style="text-align:center"></p>
+      <p class="mute" id="inApp" style="text-align:center;display:none;color:#ffd23d">Jesteś w aplikacji: jeśli nie możesz wejść, otwórz tę stronę w Safari lub Chrome.</p>
+    </form>
+  </section>
+
+  <section id="s-wait" class="screen center">
+    <div class="badge">📺</div>
+    <h2 class="big neon" id="waitTitle">Jesteś w grze!</h2>
+    <p class="mute" id="waitText">Patrz na telewizor: gra zaraz się zacznie.</p>
+  </section>
+
+  <section id="s-q" class="screen">
+    <div class="qhead"><span id="qn"></span><span id="qhint">Wybierz odpowiedź</span></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="s-res" class="screen center">
+    <div class="badge" id="resBadge"></div>
+    <h2 class="big neon" id="resTitle"></h2>
+    <p id="resAns" class="mute"></p>
+    <div class="score" id="resScore"></div>
+    <p id="resRank"></p>
+    <p class="mute">Patrz na telewizor: zaraz następne pytanie</p>
+  </section>
+
+  <section id="s-end" class="screen center">
+    <div class="badge" id="endBadge">🏁</div>
+    <h2 class="big neon" id="endTitle"></h2>
+    <div class="score" id="endScore"></div>
+    <p id="endRank"></p>
+  </section>
+</div>
+<div class="overlay" id="overlay"><div><span class="dot"></span><h2 style="margin:14px 0 8px">Łączenie…</h2><p class="mute">Nie wyłączaj ekranu. Punkty się nie stracą.</p></div></div>
+
+<script src="../vendor/peerjs.min.js"></script>
+<script src="../net.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let myId=store.get('pn-id','');if(!myId){myId=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('pn-id',myId)}
+const params=new URLSearchParams(location.search);
+if(window.Relay&&Relay.inApp)$('inApp').style.display='';
+$('code').value=(params.get('r')||'').toUpperCase().slice(0,4);
+$('name').value=store.get('hk-name',store.get('pn-name',''));
+let peer=null,conn=null,code='',name='',joined=false,retryT=null,round=0,wake=null;
+function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id)}
+function overlay(on){$('overlay').classList.toggle('on',on)}
+
+$('joinForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  code=$('code').value.trim().toUpperCase();name=$('name').value.trim();
+  if(!/^[A-Z]{4}$/.test(code)){$('joinMsg').textContent='Kod ma 4 litery – zobaczysz go na telewizorze.';return}
+  if(!name){$('joinMsg').textContent='Wpisz swoje imię.';return}
+  store.set('hk-name',name);
+  $('joinMsg').textContent='Łączę…';$('joinBtn').disabled=true;
+  trying=true;noHost=false;via='relay';clearTimeout(joinT);joinT=setTimeout(joinTimeout,15000);keepAwake();connect();
+});
+
+const ROOM='hawkins-';
+let via='relay',joinT=null,trying=false,noHost=false;
+function connect(){
+  clearTimeout(retryT);
+  if(!joined&&!trying)return; // tentativo d'ingresso già concluso (errore mostrato)
+  if(Relay.ok&&via==='relay')return openRelay();
+  // alternativa: collegamento diretto con PeerJS
+  if(!joined)$('joinMsg').textContent='Próbuję innego połączenia…';
+  if(!peer||peer.destroyed){
+    peer=new Peer({debug:0});
+    peer.on('open',openPeer);
+    peer.on('error',e=>{
+      if(!joined&&(e.type==='peer-unavailable'||noHost))return notFound();
+      if(joined)overlay(true);
+      if(Relay.ok)via='relay';
+      retry();
+    });
+    peer.on('disconnected',()=>setTimeout(()=>{if(peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch{}},1000));
+  }else if(peer.open)openPeer();
+  else{try{peer.reconnect()}catch{}retry()}
+}
+function retry(){clearTimeout(retryT);retryT=setTimeout(()=>{if(!conn||!conn.open)connect()},2000)}
+function wire(c,to){
+  conn=c;
+  c.on('open',()=>{clearTimeout(to);clearTimeout(joinT);trying=false;noHost=false;c.send({type:'join',id:myId,name})});
+  c.on('data',onMsg);
+  c.on('close',()=>{if(conn===c&&joined){overlay(true);retry()}});
+}
+function openRelay(){
+  try{conn&&conn.close()}catch{}
+  const c=Relay.connect(ROOM+code.toLowerCase(),myId+'-'+Math.random().toString(36).slice(2,6));
+  const to=setTimeout(()=>{if(!c.open){c.close();via='peer';retry()}},6000);
+  wire(c,to);
+  c.on('error',e=>{
+    clearTimeout(to);if(conn!==c)return;
+    via='peer';
+    if(e.type==='peer-unavailable'&&!joined){noHost=true;return connect()} // la TV potrebbe essere solo su PeerJS
+    retry();
+  });
+}
+function openPeer(){
+  try{conn&&conn.close()}catch{}
+  const c=peer.connect(ROOM+code.toLowerCase(),{reliable:true});
+  const to=setTimeout(()=>{if(!c.open){try{c.close()}catch{}if(Relay.ok)via='relay';retry()}},8000);
+  wire(c,to);
+  c.on('error',()=>{if(conn===c){if(Relay.ok)via='relay';retry()}});
+}
+function notFound(){trying=false;clearTimeout(joinT);clearTimeout(retryT);via='relay';try{conn&&conn.close()}catch{}$('joinMsg').textContent='Nie ma takiego pokoju: sprawdź kod na telewizorze.';$('joinBtn').disabled=false}
+function joinTimeout(){
+  if(joined)return;
+  trying=false;clearTimeout(retryT);try{conn&&conn.close()}catch{}via='relay';
+  $('joinMsg').innerHTML='Nie mogę połączyć się z telewizorem.<br>Sprawdź kod, połącz się z domowym Wi-Fi'+(Relay.inApp?' i <b>otwórz stronę w Safari lub Chrome</b> (teraz jesteś w aplikacji)':' i użyj Safari lub Chrome')+', a potem naciśnij Wejdź.';
+  $('joinBtn').disabled=false;
+}
+function send(m){try{if(conn&&conn.open){conn.send(m);return true}}catch{}overlay(true);retry();return false}
+
+function onMsg(d){
+  if(!d||typeof d!=='object')return;
+  overlay(false);
+  switch(d.type){
+    case 'welcome':
+      joined=true;$('me').textContent=d.name;$('joinBtn').disabled=false;$('joinMsg').textContent='';
+      $('waitTitle').textContent='Cześć, '+d.name+'!';$('waitText').textContent='Patrz na telewizor: gra zaraz się zacznie.';show('s-wait');break;
+    case 'wait':$('waitTitle').textContent=d.text.startsWith('Za chwilę')?'Uwaga…':'Jesteś w grze!';$('waitText').textContent=d.text;show('s-wait');break;
+    case 'question':{
+      if(d.round!==round||!$('s-q').classList.contains('on')){
+        round=d.round;
+        $('qn').textContent=`${d.kind==='music'?'♪ ':''}PYTANIE ${d.round}/${d.total}`;$('qtext').textContent=d.text||'';$('qhint').textContent=d.kind==='music'?'Słuchaj i wybierz scenę':'Wybierz odpowiedź';
+        const g=$('grid');g.className='grid'+(d.options.length===2?' two':'');g.innerHTML='';
+        d.options.slice(0,4).forEach((o,i)=>{const b=document.createElement('button');b.className='ans c'+i;b.dataset.i=i;const k=document.createElement('span');k.className='k';const t=document.createElement('b');t.textContent=o;b.append(k,t);g.append(b)});
+        show('s-q');
+      }break;}
+    case 'locked':lock(d.choice);break;
+    case 'reveal':{
+      const none=d.choice==null;
+      $('resBadge').textContent=d.ok?'⚡':none?'⏱️':'👾';
+      $('resTitle').textContent=d.ok?'Dobrze!':none?'Brak odpowiedzi':'Niestety…';
+      $('resAns').textContent='Poprawna odpowiedź: '+d.correctText;
+      $('resScore').textContent='+'+d.pts;
+      $('resRank').textContent=d.rank?`W tym pytaniu: miejsce ${d.rank} z ${d.of}`:'';
+      if(navigator.vibrate)navigator.vibrate(d.ok?[40,60,40]:120);
+      show('s-res');break;}
+    case 'end':
+      $('endBadge').textContent=d.rank===1?'🏆':'🎮';
+      $('endTitle').textContent=d.rank===1?'Wygrałeś/aś!':`Wygrywa ${d.winner}`;
+      $('endScore').textContent=d.score;$('endRank').textContent=`Miejsce ${d.rank} z ${d.of}`;
+      show('s-end');break;
+  }
+}
+function lock(i){
+  const g=$('grid');g.classList.add('locked');
+  g.querySelectorAll('.ans').forEach(b=>b.classList.toggle('pick',+b.dataset.i===i));
+  $('qhint').textContent='Wysłano ✓';
+}
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('.ans'),g=$('grid');
+  if(!b||g.classList.contains('locked'))return;
+  const i=+b.dataset.i;if(navigator.vibrate)navigator.vibrate(25);
+  if(send({type:'answer',id:myId,round,choice:i}))lock(i);
+});
+async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')wake=await navigator.wakeLock.request('screen')}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!joined)return;keepAwake();if(!conn||!conn.open){overlay(true);connect()}});
+addEventListener('online',()=>{if(joined&&(!conn||!conn.open))connect()});
+}
+</script>
+</body>
+</html>

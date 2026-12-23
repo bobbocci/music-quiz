@@ -1,0 +1,86 @@
+// Pytania do quizu z Hawkins (nazwy z polskiego dubbingu Netflix).
+// Format: { p: pytanie, o: [poprawna, zła, zła, zła], l: poziom 1–3 }
+// Pierwsza odpowiedź jest zawsze poprawna – gra sama miesza kolejność.
+// l: 1 = łatwe, 2 = średnie, 3 = dla superfana. "s" = sezon (informacyjnie).
+window.PYTANIA = [
+  // ---------- ŁATWE ----------
+  { l:1, s:1, p:"Jak ma na imię dziewczynka z niezwykłymi mocami, która uciekła z laboratorium?", o:["Jedenastka","Max","Robin","Erica"] },
+  { l:1, s:1, p:"W jakim miasteczku dzieje się akcja serialu?", o:["Hawkins","Springfield","Derry","Riverdale"] },
+  { l:1, s:1, p:"Jak nazywa się mroczny, równoległy świat z serialu?", o:["Druga Strona","Mroczny Las","Czarna Kraina","Ciemny Wymiar"] },
+  { l:1, s:1, p:"Kto zaginął w pierwszym sezonie?", o:["Will Byers","Mike Wheeler","Dustin Henderson","Lucas Sinclair"] },
+  { l:1, s:1, p:"Jakie jedzenie Jedenastka uwielbia najbardziej?", o:["Gofry Eggo","Pizzę","Naleśniki","Hamburgery"] },
+  { l:1, s:1, p:"W jaką grę fabularną grają Mike, Will, Dustin i Lucas?", o:["Dungeons & Dragons","Monopoly","Szachy","Scrabble"] },
+  { l:1, s:1, p:"Jak Joyce rozmawia z Willem w pierwszym sezonie?", o:["Za pomocą lampek choinkowych","Pisząc listy","Przez krótkofalówkę","Przez telefon komórkowy"] },
+  { l:1, s:1, p:"Kto jest szefem policji w Hawkins?", o:["Jim Hopper","Steve Harrington","Murray Bauman","Bob Newby"] },
+  { l:1, s:1, p:"Czym przyjaciele porozumiewają się na odległość?", o:["Krótkofalówkami","Telefonami komórkowymi","Gołębiami pocztowymi","E-mailami"] },
+  { l:1, s:1, p:"Kim jest Nancy dla Mike'a?", o:["Siostrą","Kuzynką","Sąsiadką","Nauczycielką"] },
+  { l:1, s:2, p:"Jak ma na imię młodsza siostra Lucasa?", o:["Erica","Holly","Suzie","Barb"] },
+  { l:1, s:1, p:"Jaki potwór porywa Willa w pierwszym sezonie?", o:["Demogorgon","Vecna","Łupieżca Umysłów","Dart"] },
+  { l:1, s:1, p:"Co dzieje się z Jedenastką, kiedy mocno używa swoich mocy?", o:["Leci jej krew z nosa","Świecą jej oczy","Staje się niewidzialna","Zmieniają jej się włosy"] },
+  { l:1, s:1, p:"Jak ma na imię starszy brat Willa?", o:["Jonathan","Billy","Steve","Eddie"] },
+  { l:1, s:3, p:"Gdzie pracuje Steve w trzecim sezonie?", o:["W lodziarni w centrum handlowym","W kinie","W pizzerii","W sklepie z płytami"] },
+  { l:1, s:3, p:"W jakim centrum handlowym dzieje się akcja trzeciego sezonu?", o:["Starcourt","Westfield","Crystal Mall","Hawkins Plaza"] },
+  { l:1, s:4, p:"Kto jest głównym przeciwnikiem w czwartym sezonie?", o:["Vecna","Demogorgon","Dart","Billy"] },
+  { l:1, s:5, p:"Ile sezonów ma cały serial?", o:["5","4","6","3"] },
+  { l:1, s:2, p:"Kto zostaje chłopakiem Max?", o:["Lucas","Dustin","Will","Mike"] },
+  { l:1, s:1, p:"Prawda czy fałsz: Hawkins leży w stanie Kalifornia.", o:["Fałsz","Prawda"] },
+
+  // ---------- ŚREDNIE ----------
+  { l:2, s:4, p:"Kim naprawdę jest Vecna?", o:["Henry Creel","Billy Hargrove","Doktor Brenner","Bob Newby"] },
+  { l:2, s:1, p:"Kim jest doktor Brenner?", o:["Szefem laboratorium, w którym dorastała Jedenastka","Nauczycielem w szkole w Hawkins","Szefem policji przed Hopperem","Tatą Mike'a i Nancy"] },
+  { l:2, s:4, p:"Jak nazywa się szkolny klub D&D, którego szefem jest Eddie?", o:["Klub Hellfire","Klub Smoków","Klub Podziemi","Klub Ciemności"] },
+  { l:2, s:4, p:"Która piosenka ratuje Max przed Vecną?", o:["Running Up That Hill","Every Breath You Take","Purple Rain","Material Girl"] },
+  { l:2, s:4, p:"Gdzie pracują Steve i Robin w czwartym sezonie?", o:["W wypożyczalni filmów","W lodziarni","W kinie","W bibliotece"] },
+  { l:2, s:4, p:"Na czym gra Eddie na Drugiej Stronie, żeby odciągnąć nietoperze?", o:["Na gitarze elektrycznej","Na perkusji","Na trąbce","Na keyboardzie"] },
+  { l:2, s:4, p:"Dokąd przeprowadzają się Byersowie razem z Jedenastką w czwartym sezonie?", o:["Do Kalifornii","Na Florydę","Do Nowego Jorku","Do Teksasu"] },
+  { l:2, s:4, p:"Gdzie jest uwięziony Hopper w czwartym sezonie?", o:["W rosyjskim więzieniu","Na Drugiej Stronie","W laboratorium w Hawkins","Na bezludnej wyspie"] },
+  { l:2, s:2, p:"Jak ma na imię chłopak Joyce z drugiego sezonu, który pracuje w sklepie z elektroniką?", o:["Bob","Murray","Keith","Tommy"] },
+  { l:2, s:2, p:"Jaki numer ma Kali, „siostra” Jedenastki z laboratorium?", o:["8","1","7","10"] },
+  { l:2, s:3, p:"Jaką piosenkę śpiewają razem przez radio Dustin i Suzie?", o:["Niekończąca się opowieść (The NeverEnding Story)","Running Up That Hill","Purple Rain","Material Girl"] },
+  { l:2, s:3, p:"Jak Dustin nazwał swoją wielką antenę radiową?", o:["Cerebro","Jarvis","Skynet","Hal"] },
+  { l:2, s:3, p:"Co Rosjanie ukryli pod centrum handlowym Starcourt?", o:["Tajne laboratorium","Bank","Bunkier z bronią","Podziemny basen"] },
+  { l:2, s:1, p:"Czego używa Jedenastka, żeby w myślach odnaleźć innych ludzi?", o:["Wody z solą w zbiorniku lub basenie","Kryształowej kuli","Krótkofalówki","Lampek choinkowych"] },
+  { l:2, s:2, p:"Jak Dustin nazwał małe stworzenie, które znalazł i wychował w drugim sezonie?", o:["Dart","Mews","Rex","Gizmo"] },
+  { l:2, s:2, p:"Kto przyjeżdża do Hawkins razem z Max w drugim sezonie?", o:["Jej przyrodni brat Billy","Jej tata","Jej kuzyn Eddie","Jej przyjaciółka Robin"] },
+  { l:2, s:2, p:"Dokąd Jedenastka idzie z Mike'em na koniec drugiego sezonu?", o:["Na szkolny Bal Zimowy","Do kina","Do wesołego miasteczka","Na koncert"] },
+  { l:2, s:5, p:"Kto w piątym sezonie odkrywa, że też ma moce?", o:["Will","Dustin","Nancy","Lucas"] },
+  { l:2, s:2, p:"Prawda czy fałsz: Max ma na nazwisko Mayfield.", o:["Prawda","Fałsz"] },
+  { l:2, s:4, p:"Prawda czy fałsz: Eddie Munson jest szefem Klubu Hellfire.", o:["Prawda","Fałsz"] },
+  { l:2, s:3, p:"Prawda czy fałsz: Robin pracowała razem ze Steve'em w lodziarni.", o:["Prawda","Fałsz"] },
+  { l:2, s:1, p:"Jakie zdanie powtarza Jedenastka: „Przyjaciele nie…”?", o:["…kłamią","…płaczą","…uciekają","…śpią"] },
+
+  // ---------- DLA SUPERFANA ----------
+  { l:3, s:1, p:"Jak ma na imię przyjaciółka Nancy, która znika w pierwszym sezonie?", o:["Barb","Robin","Vickie","Chrissy"] },
+  { l:3, s:2, p:"Jak miał na imię kot Dustina, którego zjadł Dart?", o:["Mews","Tygrys","Puszek","Garfield"] },
+  { l:3, s:2, p:"Jakie jest prawdziwe imię Jedenastki?", o:["Jane","Sarah","Terry","Kali"] },
+  { l:3, s:2, p:"Jak ma na imię mama Jedenastki?", o:["Terry","Joyce","Karen","Claudia"] },
+  { l:3, s:3, p:"Jak ma na imię dziewczyna Dustina z obozu?", o:["Suzie","Vickie","Erica","Chrissy"] },
+  { l:3, s:3, p:"Jak nazywa się lodziarnia w centrum handlowym Starcourt?", o:["Scoops Ahoy","Ice Ice Baby","Happy Cones","Sweet Hawkins"] },
+  { l:3, s:1, p:"Jaki numer ma Jedenastka wytatuowany na nadgarstku?", o:["011","001","008","111"] },
+  { l:3, s:4, p:"Jak nazywa się szkolna drużyna koszykówki, w której gra Lucas?", o:["Tigers","Lions","Bears","Eagles"] },
+  { l:3, s:1, p:"W którym roku zaczyna się akcja serialu?", o:["1983","1980","1986","1989"] },
+  { l:3, s:5, p:"Kto gra doktor Kay w piątym sezonie?", o:["Linda Hamilton","Winona Ryder","Sigourney Weaver","Jamie Lee Curtis"] },
+  { l:3, s:5, p:"Jak nazywa się miejsce w umyśle Henry'ego, gdzie stoi jego jaskinia?", o:["Camazotz","Mordor","Otchłań Cieni","Narnia"] },
+  { l:3, s:5, p:"Przy jakiej piosence Hopper i Murray odliczają czas do wybuchu bomby w finale?", o:["Purple Rain","Running Up That Hill","Heroes","Master of Puppets"] },
+  { l:3, s:5, p:"Kto w finale zadaje Vecnie ostateczny cios siekierą?", o:["Joyce","Hopper","Nancy","Steve"] },
+  { l:3, s:5, p:"Jak ma na imię młodsza siostra Mike'a, bardzo ważna w piątym sezonie?", o:["Holly","Erica","Suzie","Vickie"] },
+  { l:3, s:5, p:"Jak ma na imię nowy kolega Holly z piątego sezonu?", o:["Derek","Chester","Tommy","Keith"] },
+  { l:3, s:5, p:"Kto w epilogu wygłasza przemowę jako najlepszy uczeń na zakończeniu szkoły?", o:["Dustin","Mike","Lucas","Will"] },
+  { l:3, s:5, p:"Kim zostaje Mike w epilogu?", o:["Pisarzem","Policjantem","Lekarzem","Nauczycielem"] },
+  { l:3, s:5, p:"Dokąd w epilogu planują się przeprowadzić Hopper i Joyce?", o:["Do Montauk","Do Chicago","Do Los Angeles","Do Kalifornii"] },
+  { l:3, s:5, p:"Co robi Steve w epilogu?", o:["Trenuje dzieci w baseballu","Pracuje w wypożyczalni filmów","Jest policjantem","Prowadzi lodziarnię"] },
+  { l:3, s:2, p:"Prawda czy fałsz: Dart to imię kota Dustina.", o:["Fałsz","Prawda"] },
+];
+
+// Runda muzyczna: piosenka gra, trzeba zgadnąć, z jaką sceną się kojarzy.
+// t|a = tytuł i wykonawca do wyszukania w iTunes, scena = poprawna odpowiedź.
+window.MUZYKA = [
+  { t:"Running Up That Hill", a:"Kate Bush", scena:"Max ucieka przed Vecną", s:4 },
+  { t:"Master of Puppets", a:"Metallica", scena:"Eddie gra na gitarze na Drugiej Stronie", s:4 },
+  { t:"Should I Stay or Should I Go", a:"The Clash", scena:"Ulubiona piosenka Willa i Jonathana", s:1 },
+  { t:"Every Breath You Take", a:"The Police", scena:"Taniec Mike'a i Jedenastki na Balu Zimowym", s:2 },
+  { t:"Heroes", a:"Peter Gabriel", scena:"Wszyscy myślą, że Will nie żyje", s:1 },
+  { t:"Material Girl", a:"Madonna", scena:"Zakupy Jedenastki i Max w centrum Starcourt", s:3 },
+  { t:"The NeverEnding Story", a:"Limahl", scena:"Dustin i Suzie śpiewają przez radio", s:3 },
+  { t:"Purple Rain", a:"Prince", scena:"Odliczanie do wybuchu bomby w finale", s:5 },
+];
