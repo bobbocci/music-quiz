@@ -13,6 +13,7 @@ I file del sito sono nella cartella `public/`.
 - `impostore.html` (TV), `impostore-gioca.html` (telefoni), `impostore-parole.js` (coppie di parole) — il gioco dell'impostore. Si apre anche dal pulsante "L'impostore" nella schermata iniziale del quiz
 - `onda.html` (TV), `onda-gioca.html` (telefoni), `onda-scale.js` (coppie di opposti) — Lunghezza d'onda, cooperativa o a squadre
 - `hawkins/` — Quiz z Hawkins: quiz su Stranger Things in polacco, sezione a sé (TV: `hawkins/`, telefoni: `hawkins/gra.html`, domande e canzoni: `hawkins/pytania.js`)
+- `pubquiz/` — The Pub Quiz, in inglese per gruppi internazionali: manche a categorie, Higher or Lower, jolly ×2 (TV: `pubquiz/`, telefoni: `pubquiz/play.html`, domande e dati: `pubquiz/questions.js`)
 - `songs.js` — elenco dei brani per tema (`Titolo|Artista|Anno originale`, uno per riga; l'anno serve alla modalità "Che anno è?"). Il tema "Film e colonne sonore" usa il formato `Film|Brano|Artista|Anno del film`: si indovina il film, ed è escluso dal Mix. Per aggiungere un tema, copia un blocco e cambia chiave, nome e brani
 - `vendor/` — PeerJS 1.5.4 (collegamento telefoni ↔ TV) e qrcode-generator 1.4.4
 
