@@ -210,6 +210,55 @@ Halo|Beyoncé|2008
 Roar|Katy Perry|2013
 Counting Stars|OneRepublic|2013
 Can't Stop the Feeling!|Justin Timberlake|2016`},
+  "pop2": {n:"Pop internazionale", d:"Altre hit globali, niente italiani", s:`Hello|Adele|2015
+We Found Love|Rihanna|2011
+Shallow|Lady Gaga|2018
+Teenage Dream|Katy Perry|2010
+Dark Horse|Katy Perry|2013
+Love Story|Taylor Swift|2008
+Blank Space|Taylor Swift|2014
+Anti-Hero|Taylor Swift|2022
+Perfect|Ed Sheeran|2017
+Thinking Out Loud|Ed Sheeran|2014
+New Rules|Dua Lipa|2017
+Starboy|The Weeknd|2016
+Save Your Tears|The Weeknd|2020
+Stay|The Kid LAROI|2021
+drivers license|Olivia Rodrigo|2021
+good 4 u|Olivia Rodrigo|2021
+Wrecking Ball|Miley Cyrus|2013
+Party in the U.S.A.|Miley Cyrus|2009
+Baby|Justin Bieber|2010
+Love Yourself|Justin Bieber|2015
+Grenade|Bruno Mars|2010
+Just the Way You Are|Bruno Mars|2010
+Locked Out of Heaven|Bruno Mars|2012
+Die With A Smile|Lady Gaga|2024
+Sugar|Maroon 5|2014
+Moves Like Jagger|Maroon 5|2011
+Rather Be|Clean Bandit|2014
+Cheap Thrills|Sia|2016
+Chandelier|Sia|2014
+Royals|Lorde|2013
+Riptide|Vance Joy|2013
+Somebody That I Used to Know|Gotye|2011
+Pompeii|Bastille|2013
+Stressed Out|Twenty One Pilots|2015
+Believer|Imagine Dragons|2017
+Radioactive|Imagine Dragons|2012
+Rockstar|Post Malone|2017
+Sunflower|Post Malone|2018
+Señorita|Shawn Mendes|2019
+Havana|Camila Cabello|2017
+Waka Waka (This Time for Africa)|Shakira|2010
+Bad Habits|Ed Sheeran|2021
+Cruel Summer|Taylor Swift|2019
+Greedy|Tate McRae|2023
+Houdini|Dua Lipa|2023
+Birds of a Feather|Billie Eilish|2024
+Ocean Eyes|Billie Eilish|2015
+Pumped Up Kicks|Foster the People|2010
+Cry Me a River|Justin Timberlake|2002`},
   "soul": {n:"R&B, Soul & Rap", d:"Black music dagli anni '60 a oggi", s:`Respect|Aretha Franklin|1967
 What's Going On|Marvin Gaye|1971
 Ain't No Mountain High Enough|Marvin Gaye & Tammi Terrell|1967
